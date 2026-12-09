@@ -18,7 +18,8 @@ export const TEXT = {
 } as const;
 
 export const ORIGIN = 'https://claude.ai';
-export const SESSION_PAGE_PATH = /^\/code\/[^/]+$/;
+// Every captured session URL uses a cshk_ id; other pages under /code are not sessions.
+export const SESSION_PAGE_PATH = /^\/code\/cshk_[^/]+$/;
 export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;
 
 // Unconfirmed: the spike named the pane 'primary-pane' but didn't record its attribute; step 3's

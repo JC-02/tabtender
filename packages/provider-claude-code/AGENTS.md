@@ -14,7 +14,7 @@ One object, `claudeCode` (`src/adapter.ts`), implementing the core's `ProviderAd
 | `scope.matches`             | `https://claude.ai/code/*`                                                              |
 | `scope.paneSelector`        | `[data-testid="primary-pane"]`, the session's own pane; unconfirmed until step 3        |
 | `scope.markers`             | `code-prompt-stop`, `TurnStatusClayMark`, `response-status-announcer`, `init-checklist` |
-| `isSessionPage(url)`        | `https://claude.ai/code/<id>`                                                           |
+| `isSessionPage(url)`        | `https://claude.ai/code/cshk_<id>`                                                      |
 | `isSessionDataRequest(url)` | Path `/v1/code/sessions/<id>` on claude.ai, absolute or relative, any query string      |
 | `readSignals(snapshot)`     | Page snapshot to the six standard signals, using the English status strings (ADR 0022)  |
 | `readSessionData(body)`     | Session data fields to the core's `SessionData`; `worker_status` becomes `workerIdle`   |
@@ -22,14 +22,14 @@ One object, `claudeCode` (`src/adapter.ts`), implementing the core's `ProviderAd
 
 How the page signals are read:
 
-| Signal          | From                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------ |
-| `needsInput`    | "Needs your input" (announced or as a label), "Claude is asking: …" or "Proposing plan"    |
-| `stopButton`    | the `code-prompt-stop` marker                                                              |
-| `working`       | the "Working" announcement                                                                 |
-| `turnFinished`  | "Claude finished the response", or no Stop button, turn mark or boot checklist in the pane |
-| `stopRequested` | a recorded Stop click, or an announcement ending in " Stopped"                             |
-| `starting`      | always false until a new session is captured booting                                       |
+| Signal          | From                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `needsInput`    | "Needs your input" (announced or as a label), "Claude is asking: …" or "Proposing plan"     |
+| `stopButton`    | the `code-prompt-stop` marker                                                               |
+| `working`       | the "Working" announcement                                                                  |
+| `turnFinished`  | no Stop button or turn mark, and either "Claude finished the response" or no boot checklist |
+| `stopRequested` | a recorded Stop click, or an announcement ending in " Stopped"                              |
+| `starting`      | always false until a new session is captured booting                                        |
 
 ## Rules
 

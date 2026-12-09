@@ -11,7 +11,9 @@ lines, costs and prompts are placeholders such as `<title>`. Field names and sta
 `expected` is the status the extension should show for that capture. For session data it assumes a page
 with no open turn. `src/fixtures.test.ts` checks every file's shape.
 
-Still to capture (the extension shows Unknown until each exists): usage limit reached, a real platform
+Still to capture (the extension shows Unknown until each exists): a new session's pane after booting and
+before its first prompt (until then an empty pane reads as a finished turn, so such a session shows Done),
+usage limit reached, a real platform
 failure, Starting, Stopped in the session data, a tool-approval prompt, the `watch` and `events` streams,
 and interface languages other than English. See `../AGENTS.md` for how to capture one.
 

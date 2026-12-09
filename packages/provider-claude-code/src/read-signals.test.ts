@@ -79,11 +79,11 @@ describe('readSignals: each signal on its own', () => {
     expect(readSignals(snapshot({ markers: OPEN_TURN, labels: ['Working'] })).working).toBe(false);
   });
 
-  it('the finished announcement finishes the turn, whatever else is shown', () => {
+  it('the finished announcement finishes the turn even while the boot checklist shows', () => {
     expect(
       readSignals(
         snapshot({
-          markers: [...OPEN_TURN, 'code-prompt-stop', 'init-checklist'],
+          markers: ['init-checklist'],
           liveRegionTexts: ['Claude finished the response'],
         }),
       ).turnFinished,

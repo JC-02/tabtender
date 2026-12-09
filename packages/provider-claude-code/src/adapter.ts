@@ -12,6 +12,7 @@ function matches(url: string, pattern: RegExp): boolean {
 
 export const claudeCode: ProviderAdapter = {
   id: 'claude-code',
+  // The extension applies this through a CSS variable (AGENTS.md, "Design rules").
   accentColor: '#D97757',
   scope: {
     matches: `${ORIGIN}/code/*`,

@@ -30,6 +30,8 @@ export function readSessionData(body: unknown): SessionData | null {
   const worker = text(body.worker_status);
 
   return {
+    // The response's own cse_ id. The tab URL carries a cshk_ id and the request path a session_ id;
+    // step 3 links them from the page's own request (Build plan C1).
     sessionId,
     title,
     repo: repoOf(body.config),
