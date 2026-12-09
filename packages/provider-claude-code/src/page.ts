@@ -1,0 +1,32 @@
+// Everything this package knows about claude.ai/code pages, in one place (AGENTS.md, "Adapter rules").
+// Strings are the English interface's, as captured in the spike (fixtures/page).
+
+export const MARKER = {
+  stopButton: 'code-prompt-stop',
+  turnOpen: 'TurnStatusClayMark',
+  announcer: 'response-status-announcer',
+  bootChecklist: 'init-checklist',
+} as const;
+
+// The session data's worker_status when the worker is idle.
+export const WORKER_IDLE = 'idle';
+
+export const TEXT = {
+  needsInput: 'Needs your input',
+  askingPrefix: 'Claude is asking: ',
+  proposingPlan: 'Proposing plan',
+  working: 'Working',
+  finished: 'Claude finished the response',
+  stoppedSuffix: ' Stopped',
+} as const;
+
+export const ORIGIN = 'https://claude.ai';
+// The pages the extension watches; isSessionPage narrows them to session pages.
+export const SCOPE_MATCHES = `${ORIGIN}/code/*`;
+// Every captured session URL uses a cshk_ id; other pages under /code are not sessions.
+export const SESSION_PAGE_PATH = /^\/code\/cshk_[^/]+$/;
+export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;
+
+// Unconfirmed: the spike named the pane 'primary-pane' but didn't record its attribute; step 3's
+// real-page check confirms this selector.
+export const PANE_SELECTOR = '[data-testid="primary-pane"]';

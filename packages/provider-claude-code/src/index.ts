@@ -1,2 +1,2 @@
-// Public API of this package. Filled in from step 0's domain-types-and-ports PR onwards.
-export {};
+// Public API of the Claude Code provider: one ProviderAdapter.
+export { claudeCode } from './adapter.ts';

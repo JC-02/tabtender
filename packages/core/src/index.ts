@@ -8,7 +8,7 @@ export type {
   SessionData,
   SessionRecord,
 } from './domain/session.ts';
-export { PLATFORM_BUCKETS } from './domain/session.ts';
+export { isPlatformBucket, PLATFORM_BUCKETS } from './domain/session.ts';
 export type { PageSnapshot, Signals } from './domain/signals.ts';
 export type { FailureReason, Status, UnknownCause } from './domain/status.ts';
 export { isStatus, STATUSES, UNKNOWN_CAUSES } from './domain/status.ts';

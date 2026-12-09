@@ -5,7 +5,9 @@ import {
   FakeTabPresenter,
   InMemoryMessageBus,
   InMemorySessionStore,
+  sessionData,
   sessionRecord,
+  signals,
 } from './fake-browser.ts';
 
 const record = (tabId: number, windowId: number) => sessionRecord({ tabId, windowId });
@@ -133,5 +135,47 @@ describe('sessionRecord', () => {
     expect(
       sessionRecord({ status: 'unknown', unknownCause: 'unloaded', tabId: 7, unread: true }),
     ).toMatchObject({ status: 'unknown', unknownCause: 'unloaded', tabId: 7, unread: true });
+  });
+});
+
+describe('signals', () => {
+  it('is all false by default', () => {
+    expect(signals()).toEqual({
+      needsInput: false,
+      stopButton: false,
+      working: false,
+      turnFinished: false,
+      stopRequested: false,
+      starting: false,
+    });
+  });
+
+  it('applies overrides', () => {
+    expect(signals({ working: true })).toMatchObject({ working: true, stopButton: false });
+  });
+});
+
+describe('sessionData', () => {
+  it('has a title and nothing else known by default', () => {
+    expect(sessionData()).toEqual({
+      sessionId: 'session_1',
+      title: '<title>',
+      repo: null,
+      branch: null,
+      environmentId: null,
+      bucket: null,
+      workerIdle: null,
+      usageLimitReached: false,
+      unread: false,
+      statusLine: null,
+    });
+  });
+
+  it('applies overrides', () => {
+    expect(sessionData({ bucket: 'working', workerIdle: true })).toMatchObject({
+      bucket: 'working',
+      workerIdle: true,
+      title: '<title>',
+    });
   });
 });

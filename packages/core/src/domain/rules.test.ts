@@ -1,32 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { sessionData, signals } from '../testing/fake-browser.ts';
 import { classify, type RuleInput, type Verdict } from './rules.ts';
-import type { SessionData } from './session.ts';
-import type { Signals } from './signals.ts';
 
-const quiet: Signals = {
-  needsInput: false,
-  stopButton: false,
-  working: false,
-  turnFinished: false,
-  stopRequested: false,
-  starting: false,
-};
-
-const page = (overrides: Partial<Signals> = {}): Signals => ({ ...quiet, ...overrides });
-
-const session = (overrides: Partial<SessionData> = {}): SessionData => ({
-  sessionId: 'session_1',
-  title: '<title>',
-  repo: null,
-  branch: null,
-  environmentId: null,
-  bucket: null,
-  workerIdle: null,
-  usageLimitReached: false,
-  unread: false,
-  statusLine: null,
-  ...overrides,
-});
+const page = signals;
+const session = sessionData;
 
 const input = (overrides: Partial<RuleInput> = {}): RuleInput => ({
   unloaded: false,
@@ -62,7 +39,7 @@ const fixtures: ReadonlyArray<readonly [string, RuleInput, Verdict]> = [
   ],
   [
     'page/worker-crash.json',
-    input({ page: page({ turnFinished: true, stopRequested: true, starting: true }) }),
+    input({ page: page({ turnFinished: true, stopRequested: true }) }),
     { status: 'stopped' },
   ],
   [
@@ -224,6 +201,11 @@ describe('classify: priority conflicts', () => {
       'a usage limit is the reason when the bucket also failed',
       input({ session: session({ bucket: 'failed', usageLimitReached: true }) }),
       { status: 'failed', reason: 'usage-limit' },
+    ],
+    [
+      'Stopped wins over Starting (a crashed worker restarting)',
+      input({ page: page({ turnFinished: true, stopRequested: true, starting: true }) }),
+      { status: 'stopped' },
     ],
     [
       'Done wins over Starting',
