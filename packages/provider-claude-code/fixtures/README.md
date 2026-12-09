@@ -8,6 +8,9 @@ lines, costs and prompts are placeholders such as `<title>`. Field names and sta
 | `page/`         | `{ description, capturedOn, source, snapshot: PageSnapshot, expected: Status }` | `readSignals`, then the status rules |
 | `session-data/` | `{ description, capturedOn, source, response, expected: Status }`               | `readSessionData`                    |
 
+The live site wraps the session in a `response_shape` key (`wrapped-response.json`, seen on 2026-12-09); the
+spike captures show it unwrapped. The adapter reads both.
+
 `expected` is the status the extension should show for that capture. For session data it assumes a page
 with no open turn. `src/fixtures.test.ts` checks every file's shape.
 

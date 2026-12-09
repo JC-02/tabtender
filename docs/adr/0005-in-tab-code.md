@@ -1,6 +1,6 @@
 # 0005. Keep in-tab code plain TypeScript under 15 KB
 
-- **Status:** Accepted
+- **Status:** Accepted, narrowed by 0028
 - **Date:** 2026-12-09
 
 ## Context

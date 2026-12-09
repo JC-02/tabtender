@@ -18,6 +18,6 @@ export { lightsUp, viewTab } from './domain/unread.ts';
 export type { Badge } from './ports/badge.ts';
 export type { Clock } from './ports/clock.ts';
 export type { MessageBus, Unsubscribe } from './ports/message-bus.ts';
-export type { ProviderAdapter, WatchScope } from './ports/provider-adapter.ts';
+export type { Marker, ProviderAdapter, WatchScope } from './ports/provider-adapter.ts';
 export type { SessionStore } from './ports/session-store.ts';
 export type { TabPresentation, TabPresenter } from './ports/tab-presenter.ts';

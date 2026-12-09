@@ -66,7 +66,7 @@ See `packages/provider-claude-code/AGENTS.md` for how a provider package is buil
 
 ## Design rules
 
-- Colours only through CSS variables.
+- Colours only through CSS variables. A favicon is a self-contained SVG data URL that can't read our stylesheet, so its colours are CSS variables declared inside the SVG (ADR 0009).
 - Contrast: text at least 4.5:1, icon symbols at least 3:1.
 - Shapes carry meaning, so every status reads without colour.
 - Light and dark themes are both checked.
@@ -74,12 +74,12 @@ See `packages/provider-claude-code/AGENTS.md` for how a provider package is buil
 ## How to capture a fixture
 
 1. Reproduce the state in a real session on the provider's site, in English.
-2. In DevTools, record the session pane as a page snapshot: the markers present, the non-empty live-region texts in order, the button and status labels, and whether Stop was clicked this turn. For session data, copy the response the page itself loaded (never make a request of your own).
+2. In DevTools, record the session pane as a page snapshot: the markers present, the non-empty live-region texts in order, the button and status labels, and whether Stop was clicked this turn. The provider's read-only snippet does this (for Claude Code, `packages/provider-claude-code/devtools/page-snapshot.js`); set `stopClicked` yourself if you pressed Stop. For session data, copy the response the page itself loaded from the Network panel (never make a request of your own).
 3. Replace chat text, titles, ids, status lines, costs and prompts with placeholders such as `<title>`. Keep field names and status-relevant values exact.
 4. Save it under the provider's `fixtures/page/` or `fixtures/session-data/` with `description`, `capturedOn`, `source` and `expected`, following `fixtures/README.md`.
 5. Add the test that uses it in the same pull request.
 
-The read-only DevTools snippets used in the spike are not in the repo yet; until they are, capture by hand as above.
+The snippets only read the page: they make no requests and change nothing.
 
 ## When to write a decision record
 

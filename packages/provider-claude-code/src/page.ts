@@ -8,8 +8,24 @@ export const MARKER = {
   bootChecklist: 'init-checklist',
 } as const;
 
+type MarkerName = (typeof MARKER)[keyof typeof MARKER];
+const testId = (id: string) => `[data-testid="${id}"]`;
+
+// How each marker sits in the DOM. The spike recorded names only: the turn mark looks like a component
+// name rather than a test id, so its selector is unconfirmed until devtools/page-snapshot.js shows which
+// part matches on the real page.
+export const MARKER_SELECTOR: Readonly<Record<MarkerName, string>> = {
+  [MARKER.stopButton]: testId(MARKER.stopButton),
+  [MARKER.turnOpen]: `${testId(MARKER.turnOpen)}, [class*="${MARKER.turnOpen}"]`,
+  [MARKER.announcer]: testId(MARKER.announcer),
+  [MARKER.bootChecklist]: testId(MARKER.bootChecklist),
+};
+
 // The session data's worker_status when the worker is idle.
 export const WORKER_IDLE = 'idle';
+
+/** The live site's session response holds the session under this key (wrapped-response.json). */
+export const SESSION_WRAPPER = 'response_shape';
 
 export const TEXT = {
   needsInput: 'Needs your input',
@@ -22,11 +38,15 @@ export const TEXT = {
 
 export const ORIGIN = 'https://claude.ai';
 // The pages the extension watches; isSessionPage narrows them to session pages.
-export const SCOPE_MATCHES = `${ORIGIN}/code/*`;
-// Every captured session URL uses a cshk_ id; other pages under /code are not sessions.
-export const SESSION_PAGE_PATH = /^\/code\/cshk_[^/]+$/;
+// The session list too: the app moves into a session without loading a page, so the scripts must already
+// be there.
+export const SCOPE_MATCHES = `${ORIGIN}/code*`;
+// Session pages use a cshk_ id (spike captures) or a session_ id (seen live, 2026-12-09); other pages
+// under /code are not sessions.
+export const SESSION_ID_PREFIX = 'session_';
+export const SESSION_PAGE_PATH = /^\/code\/(cshk|session)_[^/]+$/;
 export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;
 
 // Unconfirmed: the spike named the pane 'primary-pane' but didn't record its attribute; step 3's
 // real-page check confirms this selector.
-export const PANE_SELECTOR = '[data-testid="primary-pane"]';
+export const PANE_SELECTOR = testId('primary-pane');

@@ -53,16 +53,18 @@ describe('page snapshot fixtures', () => {
 describe('session data fixtures', () => {
   const fixtures = load('session-data');
 
-  it('cover both session responses captured in the spike', () => {
+  it('cover the spike captures and the live wrapped response', () => {
     expect(fixtures.map((f) => f.name)).toEqual([
       'no-repo-blocked.json',
       'with-repo-watching.json',
+      'wrapped-response.json',
     ]);
   });
 
   it.each(fixtures)('$name keeps the fields the adapter maps', ({ fixture }) => {
     expectCommonFields(fixture);
-    expect(fixture.response).toEqual(
+    // The live site wraps the session in response_shape (wrapped-response.json).
+    expect(fixture.response.response_shape ?? fixture.response).toEqual(
       expect.objectContaining({
         id: expect.any(String),
         title: expect.any(String),

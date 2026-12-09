@@ -40,6 +40,16 @@ describe('readSessionData: the spike captures', () => {
         statusLine: '<text>',
       }),
     ],
+    [
+      'wrapped-response.json',
+      data({
+        sessionId: 'cse_<id>',
+        environmentId: 'env_<id>',
+        bucket: 'blocked',
+        workerIdle: true,
+        statusLine: '<text>',
+      }),
+    ],
   ])('session-data/%s', (name, expected) => {
     const captured = response(name);
     const read = readSessionData(captured.response);
@@ -58,6 +68,9 @@ describe('readSessionData: shapes it refuses', () => {
     ['no id', { title: '<title>' }],
     ['a numeric id', { id: 1, title: '<title>' }],
     ['no title', { id: 'cse_1' }],
+    ['a wrapper that is not an object', { response_shape: 'x' }],
+    ['a wrapped session with no title', { response_shape: { id: 'cse_1' } }],
+    ['a heartbeat check', { checks_enabled: true, results: [] }],
   ])('%s is not session data', (_name, body) => {
     expect(readSessionData(body)).toBeNull();
   });

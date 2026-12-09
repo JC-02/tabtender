@@ -6,19 +6,21 @@ app's pages. This one covers Claude Code on claude.ai.
 ## What it supplies
 
 One object, `claudeCode` (`src/adapter.ts`), implementing the core's `ProviderAdapter` port
-(`@tabtender/core`). Every claude.ai string, marker and path it uses lives in `src/page.ts`.
+(`@tabtender/core`), plus its `isSessionDataRequest` check on its own so the page hook can bundle just
+that. Every claude.ai string, marker, selector and path it uses lives in `src/page.ts`.
 
-| Member                      | Claude Code value                                                                       |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| `id`                        | `'claude-code'`                                                                         |
-| `scope.matches`             | `https://claude.ai/code/*`                                                              |
-| `scope.paneSelector`        | `[data-testid="primary-pane"]`, the session's own pane; unconfirmed until step 3        |
-| `scope.markers`             | `code-prompt-stop`, `TurnStatusClayMark`, `response-status-announcer`, `init-checklist` |
-| `isSessionPage(url)`        | `https://claude.ai/code/cshk_<id>`                                                      |
-| `isSessionDataRequest(url)` | Path `/v1/code/sessions/<id>` on claude.ai, absolute or relative, any query string      |
-| `readSignals(snapshot)`     | Page snapshot to the six standard signals, using the English status strings (ADR 0022)  |
-| `readSessionData(body)`     | Session data fields to the core's `SessionData`; `worker_status` becomes `workerIdle`   |
-| `accentColor`               | Claude orange `#D97757`, for extension UI only                                          |
+| Member                      | Claude Code value                                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `id`                        | `'claude-code'`                                                                                                            |
+| `scope.matches`             | `https://claude.ai/code*` (the session list too)                                                                           |
+| `scope.paneSelector`        | `[data-testid="primary-pane"]`, the session's own pane; unconfirmed until checked live                                     |
+| `scope.markers`             | `code-prompt-stop`, `TurnStatusClayMark`, `response-status-announcer`, `init-checklist`, each with its selector (ADR 0024) |
+| `scope.stopSelector`        | the `code-prompt-stop` marker's selector                                                                                   |
+| `isSessionPage(url)`        | `https://claude.ai/code/cshk_<id>` or `https://claude.ai/code/session_<id>`                                                |
+| `isSessionDataRequest(url)` | Path `/v1/code/sessions/<id>` on claude.ai, absolute or relative, any query string                                         |
+| `readSignals(snapshot)`     | Page snapshot to the six standard signals, using the English status strings (ADR 0022)                                     |
+| `readSessionData(body)`     | Session data fields to the core's `SessionData`; `worker_status` becomes `workerIdle`                                      |
+| `accentColor`               | Claude orange `#D97757`, for extension UI only                                                                             |
 
 How the page signals are read:
 
@@ -30,6 +32,13 @@ How the page signals are read:
 | `turnFinished`  | no Stop button or turn mark, and either "Claude finished the response" or no boot checklist |
 | `stopRequested` | a recorded Stop click, or an announcement ending in " Stopped"                              |
 | `starting`      | always false until a new session is captured booting                                        |
+
+## Capturing
+
+`devtools/page-snapshot.js` is a read-only snippet: paste it into the DevTools console on a session page
+and it copies the page snapshot in the fixture format, and lists which selector matched each marker.
+Session data is copied from the Network panel (`devtools/session-data.md`), never fetched. The snippet
+holds the same selectors as `src/page.ts`; `src/devtools.test.ts` fails if they drift apart.
 
 ## Rules
 

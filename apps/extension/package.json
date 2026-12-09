@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "happy-dom": "21.0.4",
     "wxt": "0.21.5"
   }
 }

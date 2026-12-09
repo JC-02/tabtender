@@ -1,6 +1,6 @@
 # 0023. Apply verdicts through an explicit transition table, with an unread policy
 
-- **Status:** Accepted
+- **Status:** Accepted, narrowed by 0028
 - **Date:** 2026-12-09
 
 ## Context
