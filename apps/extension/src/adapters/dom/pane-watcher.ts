@@ -1,10 +1,26 @@
 // Watches the session pane, and only the pane, for the content script. The document is observed for
 // added and removed nodes alone, to find the pane when it appears; the pane itself is observed for every
-// change and read into a snapshot. Clicks on the provider's Stop control inside the pane are recorded in
+// change, and read into a snapshot unless the change can't alter one. A streaming reply changes text and
+// styles in the conversation many times a second, and a long pane takes a millisecond or two to read. Clicks on the provider's Stop control inside the pane are recorded in
 // the capture phase, before the page can stop them from spreading.
 
 import type { PageSnapshot, WatchScope } from '@tabtender/core';
-import { readPane } from './pane-reader.ts';
+import { LABELS, LIVE_REGIONS, readPane } from './pane-reader.ts';
+
+// Text is read only from these; class and style changes never change a snapshot.
+const TEXT_SOURCES = `${LIVE_REGIONS}, ${LABELS}`;
+const COSMETIC = new Set(['class', 'style']);
+
+const elementOf = (node: Node) =>
+  node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
+
+/** Whether a change could alter the snapshot: markers come and go with elements and attributes. */
+const matters = (record: MutationRecord) =>
+  record.type === 'attributes'
+    ? !COSMETIC.has(record.attributeName as string)
+    : [...record.addedNodes, ...record.removedNodes].some(
+        (node) => node.nodeType === Node.ELEMENT_NODE,
+      ) || elementOf(record.target)?.closest(TEXT_SOURCES) != null;
 
 interface PaneEvents {
   snapshot(snapshot: PageSnapshot): void;
@@ -15,7 +31,9 @@ interface PaneEvents {
 export function watchPane(document: Document, scope: WatchScope, on: PaneEvents): () => void {
   let pane: Element | null = null;
   const read = () => on.snapshot(readPane(pane as Element, scope));
-  const paneObserver = new MutationObserver(read);
+  const paneObserver = new MutationObserver((records) => {
+    if (records.some(matters)) read();
+  });
 
   const find = () => {
     if (pane?.isConnected) return;

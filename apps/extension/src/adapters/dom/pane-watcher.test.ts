@@ -83,8 +83,9 @@ describe('watchPane', () => {
 
     it('skips class and style changes', async () => {
       await settled(() => {
-        element('p.a').className = 'b';
-        element('p.a').style.color = 'red';
+        const text = element('p.a');
+        text.className = 'b';
+        text.style.color = 'red';
       });
       expect(on.snapshot).not.toHaveBeenCalled();
     });
