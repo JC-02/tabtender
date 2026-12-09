@@ -5,7 +5,8 @@
   "description": "Domain and ports: session records, statuses and rules, with no browser code",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/fake-browser.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

@@ -80,12 +80,15 @@ describe('FakeTabPresenter', () => {
   it('records what was shown and whether the original tab was restored', () => {
     const presenter = new FakeTabPresenter();
     expect(presenter.shown).toBeNull();
+    expect(presenter.restored).toBe(false);
     presenter.show({ title: 'Fix login', status: 'done', lit: true });
     expect(presenter.shown).toEqual({ title: 'Fix login', status: 'done', lit: true });
     expect(presenter.restored).toBe(false);
     presenter.restore();
     expect(presenter.shown).toBeNull();
     expect(presenter.restored).toBe(true);
+    presenter.show({ title: 'Fix login', status: 'idle', lit: false });
+    expect(presenter.restored).toBe(false);
   });
 });
 
