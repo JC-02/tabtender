@@ -12,7 +12,6 @@ let stop: () => void = () => {};
 const on = {
   snapshot: vi.fn<(snapshot: PageSnapshot) => void>(),
   stopClicked: vi.fn(),
-  paneGone: vi.fn(),
 };
 const lastSnapshot = () => on.snapshot.mock.lastCall?.[0];
 const pane = () => document.querySelector('[data-testid="primary-pane"]') as Element;
@@ -70,28 +69,17 @@ describe('watchPane', () => {
     expect(on.snapshot).not.toHaveBeenCalled();
   });
 
-  it('says when the pane goes, and follows a new pane that replaces it', async () => {
+  it('follows a new pane that replaces it', async () => {
     document.body.insertAdjacentHTML('beforeend', PANE);
     watch();
     pane().remove();
     await flush();
-    expect(on.paneGone).toHaveBeenCalledTimes(1);
     document.body.insertAdjacentHTML('beforeend', PANE);
     await flush();
     on.snapshot.mockClear();
     pane().innerHTML = '<p aria-live="polite">Working</p>';
     await flush();
     expect(lastSnapshot()?.liveRegionTexts).toEqual(['Working']);
-  });
-
-  it('says the pane went only once', async () => {
-    document.body.insertAdjacentHTML('beforeend', PANE);
-    watch();
-    pane().remove();
-    await flush();
-    document.body.append('more page');
-    await flush();
-    expect(on.paneGone).toHaveBeenCalledTimes(1);
   });
 
   it('records a click on Stop in the pane, or on anything inside it', () => {
@@ -144,6 +132,5 @@ describe('watchPane', () => {
     await flush();
     expect(on.snapshot).not.toHaveBeenCalled();
     expect(on.stopClicked).not.toHaveBeenCalled();
-    expect(on.paneGone).not.toHaveBeenCalled();
   });
 });

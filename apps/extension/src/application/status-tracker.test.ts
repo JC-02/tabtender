@@ -209,6 +209,59 @@ describe('StatusTracker', () => {
     expect(show).not.toHaveBeenCalled();
   });
 
+  it('waits for the pane to show something before the first status, so an empty pane is not a change', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot({ markers: [], liveRegionTexts: [], labels: [], stopClicked: false });
+    expect(shown()).toEqual(as('unknown'));
+    expect(tracker.record).toBeNull();
+    tracker.snapshot(QUESTION);
+    expect(shown()).toEqual(as('needs-input'));
+  });
+
+  it('gives the tab back when the page moves to another path, and waits for that session', () => {
+    const { tracker, presenter, shown } = setup();
+    tracker.navigating('https://claude.ai/code/cshk_a');
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.navigating('https://claude.ai/code/cshk_b');
+    expect(presenter.restored).toBe(true);
+    expect(tracker.record).toBeNull();
+    tracker.snapshot(FINISHED);
+    expect(presenter.restored).toBe(true);
+    tracker.sessionData(session({ id: 'cse_2', title: 'Other' }));
+    expect(shown()).toEqual(as('done', false, 'Other'));
+  });
+
+  it('ignores session data while the page is not a session', () => {
+    const { tracker, show } = setup();
+    tracker.navigating('https://claude.ai/code');
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('keeps the session when only the query or hash changes', () => {
+    const { tracker, presenter, shown } = setup();
+    tracker.navigating('https://claude.ai/code/cshk_a');
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.navigating('https://claude.ai/code/cshk_a?tab=diff#top');
+    expect(presenter.restored).toBe(false);
+    expect(shown()).toEqual(as('working'));
+  });
+
+  it('does not carry the Stop control it saw into the next session', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.sessionData(session({ id: 'cse_2', title: 'Other' }));
+    tracker.stopClicked();
+    tracker.snapshot(WORKING);
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('done', true, 'Other'));
+  });
+
   it('does nothing when viewed before a session is known', () => {
     const { tracker, show } = setup();
     tracker.viewed();

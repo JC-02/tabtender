@@ -11,7 +11,7 @@ describe('claudeCode adapter', () => {
 
   it('watches only the session pane, for the four markers the rules read and the Stop control', () => {
     expect(claudeCode.scope).toEqual({
-      matches: 'https://claude.ai/code/*',
+      matches: 'https://claude.ai/code*',
       paneSelector: '[data-testid="primary-pane"]',
       markers: [
         { name: 'code-prompt-stop', selector: '[data-testid="code-prompt-stop"]' },
