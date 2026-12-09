@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SessionRecord } from '../domain/session.ts';
 import {
   FakeBadge,
   FakeClock,
@@ -9,23 +8,7 @@ import {
   sessionRecord,
 } from './fake-browser.ts';
 
-const record = (tabId: number, windowId: number): SessionRecord => ({
-  tabId,
-  windowId,
-  provider: 'claude-code',
-  sessionId: `session_${tabId}`,
-  title: `Session ${tabId}`,
-  repo: null,
-  branch: null,
-  environment: null,
-  status: 'working',
-  unknownCause: null,
-  failureReason: null,
-  statusBeforeUnknown: null,
-  unread: false,
-  statusLine: null,
-  updatedAt: 0,
-});
+const record = (tabId: number, windowId: number) => sessionRecord({ tabId, windowId });
 
 describe('FakeClock', () => {
   it('starts where told, can be set and advanced', () => {

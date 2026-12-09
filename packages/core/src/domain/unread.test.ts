@@ -1,43 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { FakeClock } from '../testing/fake-browser.ts';
-import type { SessionRecord } from './session.ts';
+import { FakeClock, sessionRecord } from '../testing/fake-browser.ts';
 import { STATUSES, type Status } from './status.ts';
 import { lightsUp, viewTab } from './unread.ts';
 
-const record = (status: Status, unread: boolean): SessionRecord => ({
-  tabId: 1,
-  windowId: 1,
-  provider: 'claude-code',
-  sessionId: 'session_1',
-  title: '<title>',
-  repo: null,
-  branch: null,
-  environment: null,
-  status,
-  unknownCause: status === 'unknown' ? 'unmatched' : null,
-  failureReason: status === 'failed' ? 'platform' : null,
-  statusBeforeUnknown: null,
-  unread,
-  statusLine: null,
-  updatedAt: 0,
-});
+const record = (status: Status, unread = false) => sessionRecord({ status, unread });
 
 describe('lightsUp', () => {
-  it.each<readonly [Status, boolean]>([
-    ['needs-input', true],
-    ['done', true],
-    ['stopped', true],
-    ['failed', true],
-    ['starting', false],
-    ['working', false],
-    ['watching', false],
-    ['idle', false],
-    ['unknown', false],
-  ])('%s → %s', (status, lit) => {
-    expect(lightsUp(status)).toBe(lit);
-  });
-
-  it('covers every status', () => {
+  it('lights up Needs input, Done, Stopped and Failed, and nothing else', () => {
     expect(STATUSES.filter(lightsUp)).toEqual(['needs-input', 'done', 'stopped', 'failed']);
   });
 });
@@ -53,8 +22,6 @@ describe('viewTab', () => {
   ])('a lit %s is cleared and becomes %s', (status, after) => {
     expect(viewTab(record(status, true), clock.now())).toEqual({
       ...record(after, false),
-      unknownCause: null,
-      failureReason: after === 'failed' ? 'platform' : null,
       updatedAt: 500,
     });
   });

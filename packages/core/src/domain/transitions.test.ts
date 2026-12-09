@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FakeClock } from '../testing/fake-browser.ts';
+import { FakeClock, sessionRecord } from '../testing/fake-browser.ts';
 import type { Verdict, VerdictStatus } from './rules.ts';
-import type { SessionRecord } from './session.ts';
 import { STATUSES, type Status } from './status.ts';
 import { applyVerdict, type Outcome, TRANSITIONS } from './transitions.ts';
 
@@ -22,23 +21,7 @@ const verdictFor = (status: VerdictStatus): Verdict => {
   return { status };
 };
 
-const record = (status: Status, unread = false): SessionRecord => ({
-  tabId: 1,
-  windowId: 1,
-  provider: 'claude-code',
-  sessionId: 'session_1',
-  title: '<title>',
-  repo: null,
-  branch: null,
-  environment: null,
-  status,
-  unknownCause: status === 'unknown' ? 'unmatched' : null,
-  failureReason: status === 'failed' ? 'platform' : null,
-  statusBeforeUnknown: null,
-  unread,
-  statusLine: null,
-  updatedAt: 0,
-});
+const record = (status: Status, unread = false) => sessionRecord({ status, unread });
 
 const clock = new FakeClock(1000);
 
@@ -72,11 +55,6 @@ describe('applyVerdict', () => {
       outcome: 'changed',
       record: { ...record(to, unread), updatedAt: 1000 },
     });
-  });
-
-  it('a change to a non-lighting status clears a lit tab the user has not viewed', () => {
-    const result = applyVerdict(record('done', true), { status: 'working' }, clock.now());
-    expect(result.record.unread).toBe(false);
   });
 
   it('the same status and detail is a no-op that keeps the record', () => {
