@@ -62,7 +62,7 @@ const fixtures: ReadonlyArray<readonly [string, RuleInput, Verdict]> = [
   ],
   [
     'page/worker-crash.json',
-    input({ page: page({ turnFinished: true, stopRequested: true, starting: true }) }),
+    input({ page: page({ turnFinished: true, stopRequested: true }) }),
     { status: 'stopped' },
   ],
   [

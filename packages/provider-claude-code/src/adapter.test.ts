@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { claudeCode } from './adapter.ts';
+import { readSessionData } from './read-session-data.ts';
+import { readSignals } from './read-signals.ts';
+
+describe('claudeCode adapter', () => {
+  it('names itself and its accent', () => {
+    expect(claudeCode.id).toBe('claude-code');
+    expect(claudeCode.accentColor).toBe('#D97757');
+  });
+
+  it('watches only the session pane, for the four markers the rules read', () => {
+    expect(claudeCode.scope).toEqual({
+      matches: 'https://claude.ai/code/*',
+      paneSelector: '[data-testid="primary-pane"]',
+      markers: [
+        'code-prompt-stop',
+        'TurnStatusClayMark',
+        'response-status-announcer',
+        'init-checklist',
+      ],
+    });
+  });
+
+  it('reads with the package readers', () => {
+    expect(claudeCode.readSignals).toBe(readSignals);
+    expect(claudeCode.readSessionData).toBe(readSessionData);
+  });
+
+  it.each<readonly [string, boolean]>([
+    ['https://claude.ai/code/cshk_abc', true],
+    ['https://claude.ai/code/cshk_abc?tab=1#end', true],
+    ['https://claude.ai/code', false],
+    ['https://claude.ai/code/', false],
+    ['https://claude.ai/code/cshk_abc/settings', false],
+    ['https://claude.ai/chat/abc', false],
+    ['http://claude.ai/code/cshk_abc', false],
+    ['https://example.com/code/cshk_abc', false],
+    ['not a url', false],
+  ])('isSessionPage(%s) is %s', (url, expected) => {
+    expect(claudeCode.isSessionPage(url)).toBe(expected);
+  });
+
+  it.each<readonly [string, boolean]>([
+    ['https://claude.ai/v1/code/sessions/session_1', true],
+    ['https://claude.ai/v1/code/sessions/session_1?omit_bound_device=true', true],
+    ['/v1/code/sessions/session_1', true],
+    ['/v1/code/sessions/session_1/events', false],
+    ['/v1/code/sessions', false],
+    ['/v1/code/sessions/', false],
+    ['https://example.com/v1/code/sessions/session_1', false],
+  ])('isSessionDataRequest(%s) is %s', (url, expected) => {
+    expect(claudeCode.isSessionDataRequest(url)).toBe(expected);
+  });
+});
