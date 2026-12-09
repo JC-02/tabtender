@@ -11,6 +11,7 @@ const VERDICT_STATUSES = STATUSES.filter((s): s is VerdictStatus => s !== 'idle'
 function expectedTransition(from: Status, to: VerdictStatus): Transition {
   if (from === to) return 'same';
   if (from === 'idle' && (to === 'done' || to === 'stopped')) return 'absorbed';
+  if (from === 'stopped' && to === 'done') return 'absorbed';
   if (to === 'starting' && from !== 'unknown') return 'rejected';
   return 'change';
 }
@@ -118,6 +119,14 @@ describe('applyVerdict', () => {
     },
   );
 
+  it('Stopped absorbs Done, so a stopped turn is not relabelled once its Stop signal clears', () => {
+    const before = record('stopped', true);
+    expect(applyVerdict(before, { status: 'done' }, clock.now())).toEqual({
+      outcome: 'absorbed',
+      record: before,
+    });
+  });
+
   it('a move into Starting after the session has started is rejected and keeps the record', () => {
     const before = record('working');
     const result = applyVerdict(before, { status: 'starting' }, clock.now());
@@ -173,7 +182,7 @@ describe('applyVerdict: a brief Unknown does not lose what the user has seen', (
     });
   });
 
-  it.each<readonly [Status, boolean]>([
+  it.each<readonly [VerdictStatus, boolean]>([
     ['done', true],
     ['stopped', false],
     ['needs-input', true],

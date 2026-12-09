@@ -43,6 +43,8 @@ export interface SessionRecord {
   readonly status: Status;
   readonly unknownCause: UnknownCause | null;
   readonly failureReason: FailureReason | null;
+  /** While Unknown: the status before it, so a brief Unknown doesn't relight a tab the user has seen. */
+  readonly statusBeforeUnknown: Status | null;
   readonly unread: boolean;
   readonly statusLine: string | null;
   /** Milliseconds since the epoch, from the Clock port. */

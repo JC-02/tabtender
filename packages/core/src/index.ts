@@ -13,7 +13,7 @@ export type { PageSnapshot, Signals } from './domain/signals.ts';
 export type { FailureReason, Status, UnknownCause } from './domain/status.ts';
 export { isStatus, STATUSES, UNKNOWN_CAUSES } from './domain/status.ts';
 export type { Applied, Outcome, Transition } from './domain/transitions.ts';
-export { applyVerdict, TRANSITIONS } from './domain/transitions.ts';
+export { applyVerdict } from './domain/transitions.ts';
 export { lightsUp, viewTab } from './domain/unread.ts';
 export type { Badge } from './ports/badge.ts';
 export type { Clock } from './ports/clock.ts';
