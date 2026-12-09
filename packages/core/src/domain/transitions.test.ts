@@ -3,17 +3,17 @@ import { FakeClock } from '../testing/fake-browser.ts';
 import type { Verdict, VerdictStatus } from './rules.ts';
 import type { SessionRecord } from './session.ts';
 import { STATUSES, type Status } from './status.ts';
-import { applyVerdict, TRANSITIONS, type Transition } from './transitions.ts';
+import { applyVerdict, type Outcome, TRANSITIONS } from './transitions.ts';
 
 const VERDICT_STATUSES = STATUSES.filter((s): s is VerdictStatus => s !== 'idle');
 
 // The policy stated once, independently of the table it checks.
-function expectedTransition(from: Status, to: VerdictStatus): Transition {
+function expectedTransition(from: Status, to: VerdictStatus): Outcome {
   if (from === to) return 'same';
   if (from === 'idle' && (to === 'done' || to === 'stopped')) return 'absorbed';
   if (from === 'stopped' && to === 'done') return 'absorbed';
   if (to === 'starting' && from !== 'unknown') return 'rejected';
-  return 'change';
+  return 'changed';
 }
 
 const verdictFor = (status: VerdictStatus): Verdict => {

@@ -10,9 +10,21 @@ export function lightsUp(status: Status): boolean {
   return LIGHTING.has(status);
 }
 
-/** The user viewed the tab. `now` comes from the Clock port. */
+/** What a status rests as once viewed: Done and Stopped become Idle. */
+function rest(status: Status): Status {
+  return status === 'done' || status === 'stopped' ? 'idle' : status;
+}
+
+/** The user viewed the tab. `now` comes from the Clock port. A briefly Unknown tab rests too. */
 export function viewTab(record: SessionRecord, now: number): SessionRecord {
-  const status = record.status === 'done' || record.status === 'stopped' ? 'idle' : record.status;
-  if (status === record.status && !record.unread) return record;
-  return { ...record, status, unread: false, updatedAt: now };
+  const status = rest(record.status);
+  const statusBeforeUnknown = record.statusBeforeUnknown && rest(record.statusBeforeUnknown);
+  if (
+    status === record.status &&
+    statusBeforeUnknown === record.statusBeforeUnknown &&
+    !record.unread
+  ) {
+    return record;
+  }
+  return { ...record, status, statusBeforeUnknown, unread: false, updatedAt: now };
 }
