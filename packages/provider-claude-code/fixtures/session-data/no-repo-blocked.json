@@ -1,0 +1,65 @@
+{
+  "description": "Session with no repository, waiting on the user: bucket blocked, worker idle, status category need_input.",
+  "capturedOn": "2026-12-08",
+  "source": "Spike captures, session data (GET /v1/code/sessions/<session_id>)",
+  "response": {
+    "client_presence": [],
+    "config": {
+      "effort_level": "medium",
+      "model": "<model>",
+      "origin": "web_claude_ai",
+      "permission_mode": "auto",
+      "outcomes": [],
+      "sources": []
+    },
+    "connection_status": "connected",
+    "created_at": "<iso>",
+    "environment_id": "env_<id>",
+    "environment_kind": "anthropic_cloud",
+    "external_metadata": {
+      "context_usage": {
+        "max_tokens": 1000000,
+        "used_tokens": 732189
+      },
+      "current_branches": {},
+      "post_turn_summary": {
+        "needs_action": "",
+        "recent_action": "",
+        "status_category": "need_input",
+        "status_detail": "<text>"
+      },
+      "rate_limit_info": {
+        "isUsingOverage": false,
+        "rateLimitType": "seven_day",
+        "resetsAt": 0,
+        "status": "allowed_warning"
+      },
+      "turn": {
+        "ended_at": 0
+      }
+    },
+    "foreground_active": false,
+    "id": "cse_<id>",
+    "last_event_at": "<iso>",
+    "post_turn_summary": {
+      "description": "",
+      "is_noteworthy": false,
+      "needs_action": "",
+      "recent_action": "",
+      "status_category": "need_input",
+      "status_detail": "<text>",
+      "title": ""
+    },
+    "requires_action_details_list": [],
+    "session_url": "https://claude.ai/code/cshk_<id>",
+    "status": "active",
+    "status_bucket": "blocked",
+    "status_line": "<text>",
+    "tags": ["config:agent-config-recorded", "config:auto-create-pr:off", "config:no-git-repo"],
+    "title": "<title>",
+    "unread": false,
+    "updated_at": "<iso>",
+    "worker_status": "idle"
+  },
+  "expected": "needs-input"
+}

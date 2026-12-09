@@ -1,4 +1,5 @@
 // Checks every captured fixture is well formed, so adapter tests can rely on them.
+/// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs';
 import { isStatus } from '@tabtender/core';
 import { describe, expect, it } from 'vitest';
