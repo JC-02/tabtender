@@ -38,8 +38,9 @@ export const ORIGIN = 'https://claude.ai';
 // The session list too: the app moves into a session without loading a page, so the scripts must already
 // be there.
 export const SCOPE_MATCHES = `${ORIGIN}/code*`;
-// Every captured session URL uses a cshk_ id; other pages under /code are not sessions.
-export const SESSION_PAGE_PATH = /^\/code\/cshk_[^/]+$/;
+// Session pages use a cshk_ id (spike captures) or a session_ id (seen live, 2026-12-09); other pages
+// under /code are not sessions.
+export const SESSION_PAGE_PATH = /^\/code\/(cshk|session)_[^/]+$/;
 export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;
 
 // Unconfirmed: the spike named the pane 'primary-pane' but didn't record its attribute; step 3's
