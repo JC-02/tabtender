@@ -11,7 +11,8 @@ import { lightsUp } from './unread.ts';
  * - changed: the record takes the verdict's status.
  * - same: the status already holds; only a new Failed reason or Unknown cause is taken.
  * - absorbed: Idle stays Idle on Done or Stopped, so a viewed tab does not light up again; Stopped stays
- *   Stopped on Done, since a finished turn after Stop is still the stopped turn.
+ *   Stopped on Done, since a finished turn after Stop is still the stopped turn; Failed stays Failed on Done
+ *   for the same reason once the error announcement clears.
  * - rejected: the record keeps its status. A session boots once, so only Unknown may become Starting.
  */
 export type Outcome = 'changed' | 'same' | 'absorbed' | 'rejected';
@@ -25,7 +26,7 @@ export const TRANSITIONS: Readonly<Record<Status, Readonly<Record<VerdictStatus,
   done:          { starting: 'rejected', working: 'changed', watching: 'changed', 'needs-input': 'changed', done: 'same',     stopped: 'changed',  failed: 'changed', unknown: 'changed' },
   idle:          { starting: 'rejected', working: 'changed', watching: 'changed', 'needs-input': 'changed', done: 'absorbed', stopped: 'absorbed', failed: 'changed', unknown: 'changed' },
   stopped:       { starting: 'rejected', working: 'changed', watching: 'changed', 'needs-input': 'changed', done: 'absorbed', stopped: 'same',     failed: 'changed', unknown: 'changed' },
-  failed:        { starting: 'rejected', working: 'changed', watching: 'changed', 'needs-input': 'changed', done: 'changed',  stopped: 'changed',  failed: 'same',    unknown: 'changed' },
+  failed:        { starting: 'rejected', working: 'changed', watching: 'changed', 'needs-input': 'changed', done: 'absorbed', stopped: 'changed',  failed: 'same',    unknown: 'changed' },
   unknown:       { starting: 'changed',  working: 'changed', watching: 'changed', 'needs-input': 'changed', done: 'changed',  stopped: 'changed',  failed: 'changed', unknown: 'same' },
 };
 
