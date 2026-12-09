@@ -49,3 +49,89 @@ export function checkPushRefs(input) {
   }
   return null;
 }
+
+// Claude Code's PreToolUse hook: refuse tool calls that break the branch or PR rules.
+// Shell parsing is deliberately simple; the git hooks above stay the backstop for commits and pushes.
+
+const MAIN_REFUSAL = 'never commit, push or merge on main; use a working branch.';
+const PR_REFUSAL =
+  'agents never open, merge or close PRs; give the user the branch link and a PR description draft.';
+const MCP_PR_TOOL = /^mcp__.*github.*__(create|merge)_pull_request$/;
+const MCP_PR_UPDATE = /^mcp__.*github.*__update_pull_request$/;
+
+export function checkToolUse({ tool_name: tool, tool_input: input = {} }, branch) {
+  if (tool === 'Bash') return checkShellCommand(input.command ?? '', branch);
+  if (MCP_PR_TOOL.test(tool) || (MCP_PR_UPDATE.test(tool) && 'state' in input)) return PR_REFUSAL;
+  return null;
+}
+
+const COMMAND_SEPARATOR = /&&|\|\||[;|\n]/;
+const ENV_ASSIGNMENT = /^\w+=/;
+
+function checkShellCommand(command, branch) {
+  for (const segment of command.split(COMMAND_SEPARATOR)) {
+    const args = segment
+      .trim()
+      .split(/\s+/)
+      .map((word) => word.replace(/^['"]|['"]$/g, ''));
+    while (ENV_ASSIGNMENT.test(args[0])) args.shift();
+    const [program, ...rest] = args;
+    const problem =
+      program === 'git' ? checkGit(rest, branch) : program === 'gh' ? checkGh(rest) : null;
+    if (problem) return problem;
+  }
+  return null;
+}
+
+const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c']);
+
+function checkGit(args, branch) {
+  let i = 0;
+  while (args[i]?.startsWith('-')) i += GIT_OPTIONS_WITH_VALUE.has(args[i]) ? 2 : 1;
+  const [subcommand, ...rest] = args.slice(i);
+  if ((subcommand === 'commit' || subcommand === 'merge') && branch === MAIN) return MAIN_REFUSAL;
+  if (subcommand === 'push') return checkGitPush(rest, branch);
+  return null;
+}
+
+function checkGitPush(args, branch) {
+  const [, ...refspecs] = args.filter((arg) => !arg.startsWith('-'));
+  const targets = refspecs.length > 0 ? refspecs.map(pushTarget) : ['HEAD'];
+  const pushesMain = targets.some(
+    (target) => target === MAIN || (target === 'HEAD' && branch === MAIN),
+  );
+  return pushesMain ? MAIN_REFUSAL : null;
+}
+
+function pushTarget(refspec) {
+  return refspec
+    .split(':')
+    .pop()
+    .replace(/^\+/, '')
+    .replace(/^refs\/heads\//, '');
+}
+
+const PR_ACTIONS = new Set(['create', 'merge', 'close', 'reopen']);
+
+function checkGh([group, action, ...rest]) {
+  if (group === 'pr' && PR_ACTIONS.has(action)) return PR_REFUSAL;
+  if (group === 'api' && changesPullRequest([action, ...rest])) return PR_REFUSAL;
+  return null;
+}
+
+const FIELD_FLAGS = new Set(['-f', '-F', '--field', '--raw-field', '--input']);
+
+function changesPullRequest(args) {
+  const path = args.find((arg) => /\/pulls\b/.test(arg)) ?? '';
+  if (/\/pulls\/?$/.test(path)) return apiMethod(args) === 'POST';
+  if (/\/pulls\/\d+\/(merge|ccr\/auto_merge)$/.test(path)) return true;
+  if (/\/pulls\/\d+$/.test(path)) return args.some((arg) => arg.startsWith('state='));
+  return false;
+}
+
+// gh api sends GET unless a method is given, or POST when it has fields.
+function apiMethod(args) {
+  const flag = args.findIndex((arg) => arg === '-X' || arg === '--method');
+  if (flag >= 0) return String(args[flag + 1]).toUpperCase();
+  return args.some((arg) => FIELD_FLAGS.has(arg)) ? 'POST' : 'GET';
+}
