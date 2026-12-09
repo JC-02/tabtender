@@ -1,0 +1,3 @@
+#!/bin/sh
+# Enabled by "pnpm install" (core.hooksPath); the rules live in scripts/repo-rules.mjs.
+exec node "$(dirname "$0")/../scripts/repo-rules.mjs" pre-commit "$@"
