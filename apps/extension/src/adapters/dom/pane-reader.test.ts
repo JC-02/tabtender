@@ -1,18 +1,20 @@
 // @vitest-environment happy-dom
 /// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { PageSnapshot } from '@tabtender/core';
 import { claudeCode } from '@tabtender/provider-claude-code';
 import { describe, expect, it } from 'vitest';
 import { paneContent, SIDEBAR } from '../../../e2e/mock-pane.ts';
 import { readPane } from './pane-reader.ts';
 
-const fixtures = new URL(
-  '../../../../../packages/provider-claude-code/fixtures/page/',
-  import.meta.url,
+// Under happy-dom, import.meta.url is not a file URL, so resolve from this file's directory.
+const fixtures = join(
+  import.meta.dirname,
+  '../../../../../packages/provider-claude-code/fixtures/page',
 );
 const captures = readdirSync(fixtures).map((name) => {
-  const { snapshot } = JSON.parse(readFileSync(new URL(name, fixtures), 'utf8')) as {
+  const { snapshot } = JSON.parse(readFileSync(join(fixtures, name), 'utf8')) as {
     snapshot: PageSnapshot;
   };
   return [name, snapshot] as const;
