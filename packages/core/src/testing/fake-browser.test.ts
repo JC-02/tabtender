@@ -1,0 +1,112 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { SessionRecord } from '../domain/session.ts';
+import {
+  FakeBadge,
+  FakeClock,
+  FakeTabPresenter,
+  InMemoryMessageBus,
+  InMemorySessionStore,
+} from './fake-browser.ts';
+
+const record = (tabId: number, windowId: number): SessionRecord => ({
+  tabId,
+  windowId,
+  provider: 'claude-code',
+  sessionId: `session_${tabId}`,
+  title: `Session ${tabId}`,
+  repo: null,
+  branch: null,
+  environment: null,
+  status: 'working',
+  unknownCause: null,
+  unread: false,
+  statusLine: null,
+  updatedAt: 0,
+});
+
+describe('FakeClock', () => {
+  it('starts where told, can be set and advanced', () => {
+    const clock = new FakeClock(100);
+    expect(clock.now()).toBe(100);
+    clock.advance(50);
+    expect(clock.now()).toBe(150);
+    clock.set(7);
+    expect(clock.now()).toBe(7);
+  });
+
+  it('starts at zero by default', () => {
+    expect(new FakeClock().now()).toBe(0);
+  });
+});
+
+describe('InMemorySessionStore', () => {
+  it('puts, gets, lists by window and removes records', async () => {
+    const store = new InMemorySessionStore();
+    await store.put(record(1, 10));
+    await store.put(record(2, 10));
+    await store.put(record(3, 20));
+    expect(await store.get(1)).toEqual(record(1, 10));
+    expect((await store.listByWindow(10)).map((r) => r.tabId)).toEqual([1, 2]);
+    await store.remove(1);
+    expect(await store.get(1)).toBeUndefined();
+    expect((await store.listByWindow(10)).map((r) => r.tabId)).toEqual([2]);
+  });
+
+  it('replaces a record with the same tab id, such as a tab moved to another window', async () => {
+    const store = new InMemorySessionStore();
+    await store.put(record(1, 10));
+    await store.put(record(1, 20));
+    expect(await store.listByWindow(10)).toEqual([]);
+    expect(await store.listByWindow(20)).toEqual([record(1, 20)]);
+  });
+});
+
+describe('FakeBadge', () => {
+  it('remembers the latest count per window', async () => {
+    const badge = new FakeBadge();
+    await badge.setCount(1, 2);
+    await badge.setCount(1, 0);
+    await badge.setCount(2, 5);
+    expect(badge.counts).toEqual(
+      new Map([
+        [1, 0],
+        [2, 5],
+      ]),
+    );
+  });
+});
+
+describe('FakeTabPresenter', () => {
+  it('records what was shown and whether the original tab was restored', () => {
+    const presenter = new FakeTabPresenter();
+    expect(presenter.shown).toBeNull();
+    expect(presenter.restored).toBe(false);
+    presenter.show({ title: 'Fix login', status: 'done', lit: true });
+    expect(presenter.shown).toEqual({ title: 'Fix login', status: 'done', lit: true });
+    expect(presenter.restored).toBe(false);
+    presenter.restore();
+    expect(presenter.shown).toBeNull();
+    expect(presenter.restored).toBe(true);
+    presenter.show({ title: 'Fix login', status: 'idle', lit: false });
+    expect(presenter.restored).toBe(false);
+  });
+});
+
+describe('InMemoryMessageBus', () => {
+  it('delivers each message to every subscriber until it unsubscribes', async () => {
+    const bus = new InMemoryMessageBus<{ type: 'ping'; n: number }>();
+    const first = vi.fn();
+    const second = vi.fn();
+    const stopFirst = bus.subscribe(first);
+    bus.subscribe(second);
+    await bus.send({ type: 'ping', n: 1 });
+    stopFirst();
+    await bus.send({ type: 'ping', n: 2 });
+    expect(first.mock.calls).toEqual([[{ type: 'ping', n: 1 }]]);
+    expect(second.mock.calls).toEqual([[{ type: 'ping', n: 1 }], [{ type: 'ping', n: 2 }]]);
+    expect(bus.sent).toEqual([
+      { type: 'ping', n: 1 },
+      { type: 'ping', n: 2 },
+    ]);
+  });
+});

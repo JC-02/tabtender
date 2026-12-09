@@ -1,0 +1,12 @@
+{
+  "description": "Turn finished; the announcement has cleared. code-working-line is present but empty.",
+  "capturedOn": "2026-12-08",
+  "source": "Spike captures, page snapshots (primary pane)",
+  "snapshot": {
+    "markers": ["response-status-announcer", "side-panel-toggle", "code-working-line"],
+    "liveRegionTexts": [],
+    "labels": [],
+    "stopClicked": false
+  },
+  "expected": "done"
+}

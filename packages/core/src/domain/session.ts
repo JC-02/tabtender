@@ -1,0 +1,46 @@
+import type { Status, UnknownCause } from './status.ts';
+
+/** Identifies a provider adapter, e.g. 'claude-code'. Open-ended: providers are added, not edited in. */
+export type ProviderId = string;
+
+/** The platform's own status, as its session data reports it. */
+export const PLATFORM_BUCKETS = [
+  'working',
+  'blocked',
+  'review_ready',
+  'completed',
+  'failed',
+] as const;
+
+export type PlatformBucket = (typeof PLATFORM_BUCKETS)[number];
+
+/** What a provider adapter reads from the session data the page has already loaded. */
+export interface SessionData {
+  readonly sessionId: string;
+  readonly title: string;
+  readonly repo: string | null;
+  readonly branch: string | null;
+  readonly environmentId: string | null;
+  readonly bucket: PlatformBucket | null;
+  readonly workerStatus: string | null;
+  readonly unread: boolean;
+  readonly statusLine: string | null;
+}
+
+/** The common record every adapter produces, one per open session tab (Architecture, "Provider adapter"). */
+export interface SessionRecord {
+  readonly tabId: number;
+  readonly windowId: number;
+  readonly provider: ProviderId;
+  readonly sessionId: string | null;
+  readonly title: string;
+  readonly repo: string | null;
+  readonly branch: string | null;
+  readonly environment: string | null;
+  readonly status: Status;
+  readonly unknownCause: UnknownCause | null;
+  readonly unread: boolean;
+  readonly statusLine: string | null;
+  /** Milliseconds since the epoch, from the Clock port. */
+  readonly updatedAt: number;
+}

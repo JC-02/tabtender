@@ -13,7 +13,7 @@ export default defineConfig({
           include: ['packages/provider-claude-code/src/**/*.test.ts'],
         },
       },
-      { test: { name: 'extension', include: ['apps/extension/src/**/*.test.ts'] } },
+      'apps/extension',
     ],
     coverage: {
       provider: 'v8',

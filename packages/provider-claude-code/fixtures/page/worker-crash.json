@@ -1,0 +1,17 @@
+{
+  "description": "Worker process killed: announced as finished, then a step announcement ending in Stopped; the worker restarted.",
+  "capturedOn": "2026-12-08",
+  "source": "Spike captures, page snapshots (primary pane)",
+  "snapshot": {
+    "markers": [
+      "response-status-announcer",
+      "side-panel-toggle",
+      "code-working-line",
+      "init-checklist"
+    ],
+    "liveRegionTexts": ["Claude finished the response", "<step summary> Stopped"],
+    "labels": [],
+    "stopClicked": false
+  },
+  "expected": "stopped"
+}

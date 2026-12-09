@@ -1,0 +1,70 @@
+// In-memory fakes of the browser ports, for application-layer tests. Never imported by production code
+// (enforced by .dependency-cruiser.cjs).
+import type { SessionRecord } from '../domain/session.ts';
+import type { Badge } from '../ports/badge.ts';
+import type { Clock } from '../ports/clock.ts';
+import type { MessageBus, Unsubscribe } from '../ports/message-bus.ts';
+import type { SessionStore } from '../ports/session-store.ts';
+import type { TabPresentation, TabPresenter } from '../ports/tab-presenter.ts';
+
+export class FakeClock implements Clock {
+  constructor(private time = 0) {}
+  now(): number {
+    return this.time;
+  }
+  set(time: number): void {
+    this.time = time;
+  }
+  advance(ms: number): void {
+    this.time += ms;
+  }
+}
+
+export class InMemorySessionStore implements SessionStore {
+  private readonly records = new Map<number, SessionRecord>();
+  async get(tabId: number): Promise<SessionRecord | undefined> {
+    return this.records.get(tabId);
+  }
+  async put(record: SessionRecord): Promise<void> {
+    this.records.set(record.tabId, record);
+  }
+  async remove(tabId: number): Promise<void> {
+    this.records.delete(tabId);
+  }
+  async listByWindow(windowId: number): Promise<SessionRecord[]> {
+    return [...this.records.values()].filter((record) => record.windowId === windowId);
+  }
+}
+
+export class FakeBadge implements Badge {
+  readonly counts = new Map<number, number>();
+  async setCount(windowId: number, count: number): Promise<void> {
+    this.counts.set(windowId, count);
+  }
+}
+
+export class FakeTabPresenter implements TabPresenter {
+  shown: TabPresentation | null = null;
+  restored = false;
+  show(presentation: TabPresentation): void {
+    this.shown = presentation;
+    this.restored = false;
+  }
+  restore(): void {
+    this.shown = null;
+    this.restored = true;
+  }
+}
+
+export class InMemoryMessageBus<M> implements MessageBus<M> {
+  readonly sent: M[] = [];
+  private readonly handlers = new Set<(message: M) => void>();
+  async send(message: M): Promise<void> {
+    this.sent.push(message);
+    for (const handler of this.handlers) handler(message);
+  }
+  subscribe(handler: (message: M) => void): Unsubscribe {
+    this.handlers.add(handler);
+    return () => this.handlers.delete(handler);
+  }
+}

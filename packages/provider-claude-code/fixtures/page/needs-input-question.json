@@ -1,0 +1,18 @@
+{
+  "description": "Claude asked a question; the Stop button stays during a question, so it never decides Working alone.",
+  "capturedOn": "2026-12-08",
+  "source": "Spike captures, page snapshots (primary pane)",
+  "snapshot": {
+    "markers": [
+      "response-status-announcer",
+      "side-panel-toggle",
+      "code-working-line",
+      "code-prompt-stop",
+      "TurnStatusClayMark"
+    ],
+    "liveRegionTexts": ["Claude is responding", "Claude is asking: <question>", "Needs your input"],
+    "labels": ["<answer option>"],
+    "stopClicked": false
+  },
+  "expected": "needs-input"
+}

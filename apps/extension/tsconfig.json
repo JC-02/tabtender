@@ -3,5 +3,12 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": [".wxt/wxt.d.ts", "src", "e2e", "wxt.config.ts", "playwright.config.ts"]
+  "include": [
+    ".wxt/wxt.d.ts",
+    "src",
+    "e2e",
+    "wxt.config.ts",
+    "playwright.config.ts",
+    "vitest.config.ts"
+  ]
 }
