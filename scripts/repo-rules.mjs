@@ -2,6 +2,10 @@
 // Git hooks (.githooks/) and the Claude Code hook (.claude/settings.json) both call this file.
 // Each check returns null when the rule holds, or a sentence saying which rule was broken.
 
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
 const MAIN = 'main';
 const BRANCH_NAME = /^[a-z0-9]+(-[a-z0-9]+){0,5}$/;
 
@@ -134,4 +138,50 @@ function apiMethod(args) {
   const flag = args.findIndex((arg) => arg === '-X' || arg === '--method');
   if (flag >= 0) return String(args[flag + 1]).toUpperCase();
   return args.some((arg) => FIELD_FLAGS.has(arg)) ? 'POST' : 'GET';
+}
+
+// Entry point: node scripts/repo-rules.mjs <command> [file]
+
+export const STDIN = 0;
+const USAGE = 'usage: repo-rules.mjs <pre-commit | commit-msg <file> | pre-push | claude-hook>\n';
+
+const COMMANDS = {
+  'pre-commit': (io) => checkCommitBranch(io.currentBranch()),
+  'commit-msg': (io, file) => checkCommitMessage(io.read(file)),
+  'pre-push': (io) => checkPushRefs(io.read(STDIN)),
+  'claude-hook': (io) => {
+    const call = JSON.parse(io.read(STDIN));
+    return checkToolUse(call, io.currentBranch(call.cwd));
+  },
+};
+
+// Claude Code blocks a tool call, and shows Claude the reason, only on exit code 2.
+const CLAUDE_BLOCK = 2;
+
+export function main([command, ...args], io) {
+  if (!Object.hasOwn(COMMANDS, command ?? '')) {
+    io.stderr(USAGE);
+    return 1;
+  }
+  const problem = COMMANDS[command](io, ...args);
+  if (!problem) return 0;
+  io.stderr(`repo-rules: ${problem}\n`);
+  return command === 'claude-hook' ? CLAUDE_BLOCK : 1;
+}
+
+export const defaultIo = {
+  read: (source) => readFileSync(source, 'utf8'),
+  currentBranch: (cwd) => {
+    try {
+      const options = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
+      return execFileSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], options).trim();
+    } catch {
+      return '';
+    }
+  },
+  stderr: (text) => process.stderr.write(text),
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = main(process.argv.slice(2), defaultIo);
 }
