@@ -10,7 +10,7 @@ const VERDICT_STATUSES = STATUSES.filter((s): s is VerdictStatus => s !== 'idle'
 function expectedTransition(from: Status, to: VerdictStatus): Outcome {
   if (from === to) return 'same';
   if (from === 'idle' && (to === 'done' || to === 'stopped')) return 'absorbed';
-  if (from === 'stopped' && to === 'done') return 'absorbed';
+  if ((from === 'stopped' || from === 'failed') && to === 'done') return 'absorbed';
   if (to === 'starting' && from !== 'unknown') return 'rejected';
   return 'changed';
 }
@@ -99,6 +99,14 @@ describe('applyVerdict', () => {
 
   it('Stopped absorbs Done, so a stopped turn is not relabelled once its Stop signal clears', () => {
     const before = record('stopped', true);
+    expect(applyVerdict(before, { status: 'done' }, clock.now())).toEqual({
+      outcome: 'absorbed',
+      record: before,
+    });
+  });
+
+  it('Failed absorbs Done, so a failed turn is not relabelled once its error announcement clears', () => {
+    const before = sessionRecord({ status: 'failed', failureReason: 'usage-limit', unread: true });
     expect(applyVerdict(before, { status: 'done' }, clock.now())).toEqual({
       outcome: 'absorbed',
       record: before,
