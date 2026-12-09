@@ -37,6 +37,9 @@ describe('claudeCode adapter', () => {
   it.each<readonly [string, boolean]>([
     ['https://claude.ai/code/cshk_abc', true],
     ['https://claude.ai/code/cshk_abc?tab=1#end', true],
+    // Seen on a live session page, 2026-12-09.
+    ['https://claude.ai/code/session_01UtRi2KBJkn2eL96486Tnvc', true],
+    ['https://claude.ai/code/session_01Ut/settings', false],
     ['https://claude.ai/code', false],
     ['https://claude.ai/code/', false],
     ['https://claude.ai/code/new', false],
