@@ -17,7 +17,8 @@ with no open turn. `src/fixtures.test.ts` checks every file's shape.
 Still to capture (the extension shows Unknown until each exists): a new session's pane after booting and
 before its first prompt (until then an empty pane reads as a finished turn, so such a session shows Done),
 a real platform failure
-(`status_bucket: failed`), Starting, Stopped in the session data, a tool-approval prompt, the `watch` and `events` streams,
+(`status_bucket: failed`), a usage-limited session after a reload (whether the error announcement is still
+there; until a capture shows it, such a tab reads as Done), Starting, Stopped in the session data, a tool-approval prompt, the `watch` and `events` streams,
 and interface languages other than English. See `../AGENTS.md` for how to capture one.
 
 A turn that ends in an error is Failed: with the usage-limit card it is the usage limit (`page/usage-limit.json`,
