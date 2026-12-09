@@ -2,7 +2,7 @@ import { claudeCode } from '@tabtender/provider-claude-code';
 import { defineConfig } from 'wxt';
 
 // The in-tab scripts are unlisted scripts declared here rather than WXT content scripts: WXT's
-// content-script runtime alone would take a fifth of the 15 KB in-tab budget (ADR 0005, ADR 0028).
+// content-script runtime alone would take a fifth of the 15 KB in-tab budget (ADR 0005, ADR 0027).
 const inTab = { matches: [claudeCode.scope.matches], run_at: 'document_start' as const };
 
 export default defineConfig({

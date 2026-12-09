@@ -1,6 +1,6 @@
 # 0019. Request provider permissions optionally, per provider
 
-- **Status:** Accepted
+- **Status:** Accepted, narrowed by 0027 until the settings screen exists
 - **Date:** 2026-12-09
 
 ## Context
