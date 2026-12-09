@@ -35,7 +35,8 @@ describe('ReportingPresenter', () => {
       throw new Error('Extension context invalidated');
     });
     expect(() => thrower.show(presentation)).not.toThrow();
-    expect(() => thrower.restore()).not.toThrow();
     expect(inner.shown).toEqual(presentation);
+    expect(() => thrower.restore()).not.toThrow();
+    expect(inner.restored).toBe(true);
   });
 });
