@@ -1,5 +1,5 @@
 import { isPlatformBucket, type SessionData } from '@tabtender/core';
-import { WORKER_IDLE } from './page.ts';
+import { SESSION_WRAPPER, WORKER_IDLE } from './page.ts';
 
 type Json = Record<string, unknown>;
 
@@ -21,8 +21,10 @@ function branchOf(metadata: unknown): string | null {
 }
 
 /** Maps the session response the page itself loaded (GET /v1/code/sessions/<id>) to SessionData. */
-export function readSessionData(body: unknown): SessionData | null {
-  if (!isObject(body)) return null;
+export function readSessionData(response: unknown): SessionData | null {
+  if (!isObject(response)) return null;
+  const wrapped = response[SESSION_WRAPPER];
+  const body = isObject(wrapped) ? wrapped : response;
   const sessionId = text(body.id);
   const title = text(body.title);
   if (sessionId === null || title === null) return null;

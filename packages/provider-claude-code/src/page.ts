@@ -24,6 +24,9 @@ export const MARKER_SELECTOR: Readonly<Record<MarkerName, string>> = {
 // The session data's worker_status when the worker is idle.
 export const WORKER_IDLE = 'idle';
 
+/** The live site's session response holds the session under this key (wrapped-response.json). */
+export const SESSION_WRAPPER = 'response_shape';
+
 export const TEXT = {
   needsInput: 'Needs your input',
   askingPrefix: 'Claude is asking: ',
