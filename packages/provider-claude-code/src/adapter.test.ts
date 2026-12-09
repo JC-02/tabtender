@@ -49,6 +49,7 @@ describe('claudeCode adapter', () => {
     ['/v1/code/sessions', false],
     ['/v1/code/sessions/', false],
     ['https://example.com/v1/code/sessions/session_1', false],
+    ['https://[bad-host/v1/code/sessions/session_1', false],
   ])('isSessionDataRequest(%s) is %s', (url, expected) => {
     expect(claudeCode.isSessionDataRequest(url)).toBe(expected);
   });
