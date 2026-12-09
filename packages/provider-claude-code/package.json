@@ -1,0 +1,16 @@
+{
+  "name": "@tabtender/provider-claude-code",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Claude Code adapter: page selectors, status strings and session data mapping",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tabtender/core": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

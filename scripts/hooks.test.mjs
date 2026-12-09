@@ -55,7 +55,14 @@ describe('git hooks', () => {
   it('commit-msg refuses a non-conventional message and AI trailers', () => {
     git('switch', '-q', '-c', 'good-branch');
     expect(git('commit', '--allow-empty', '-m', 'Add stuff').output).toMatch(/Conventional/);
-    const trailer = git('commit', '--allow-empty', '-m', 'feat: x', '-m', 'Co-Authored-By: AI <a@b.c>');
+    const trailer = git(
+      'commit',
+      '--allow-empty',
+      '-m',
+      'feat: x',
+      '-m',
+      'Co-Authored-By: AI <a@b.c>',
+    );
     expect(trailer.status).not.toBe(0);
     expect(trailer.output).toMatch(/no AI author/);
   });

@@ -1,8 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   checkBranchName,
@@ -249,7 +249,7 @@ describe('main', () => {
     expect(main(['pre-push'], fakeIo({ files: { [STDIN]: '' } }))).toBe(0);
   });
 
-  it('claude-hook blocks with exit code 2, using the branch of the call\'s cwd', () => {
+  it("claude-hook blocks with exit code 2, using the branch of the call's cwd", () => {
     const call = { tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: '/repo' };
     const io = fakeIo({ files: { [STDIN]: JSON.stringify(call) }, branch: 'main' });
     expect(main(['claude-hook'], io)).toBe(2);

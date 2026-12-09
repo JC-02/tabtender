@@ -1,0 +1,13 @@
+{
+  "name": "@tabtender/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Domain and ports: session records, statuses and rules, with no browser code",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
