@@ -201,6 +201,14 @@ describe('StatusTracker', () => {
     expect(show).not.toHaveBeenCalled();
   });
 
+  it('has nothing to give back on page load or a move before it showed anything', () => {
+    const { tracker, presenter } = setup();
+    const restore = vi.spyOn(presenter, 'restore');
+    tracker.navigating('https://claude.ai/code/cshk_a');
+    tracker.navigating('https://claude.ai/code');
+    expect(restore).not.toHaveBeenCalled();
+  });
+
   it('waits for the pane to show something before the first status, so an empty pane is not a change', () => {
     const { tracker, shown } = setup();
     tracker.sessionData(session(), REQUEST);
