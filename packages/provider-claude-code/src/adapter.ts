@@ -1,6 +1,7 @@
 import type { ProviderAdapter } from '@tabtender/core';
 import {
   MARKER,
+  MARKER_SELECTOR,
   ORIGIN,
   PANE_SELECTOR,
   SCOPE_MATCHES,
@@ -22,7 +23,8 @@ export const claudeCode: ProviderAdapter = {
   scope: {
     matches: SCOPE_MATCHES,
     paneSelector: PANE_SELECTOR,
-    markers: Object.values(MARKER),
+    markers: Object.values(MARKER).map((name) => ({ name, selector: MARKER_SELECTOR[name] })),
+    stopSelector: MARKER_SELECTOR[MARKER.stopButton],
   },
   // Pages are only ever absolute URLs, so a relative one is not a session page; the page's own
   // requests may be relative to claude.ai.

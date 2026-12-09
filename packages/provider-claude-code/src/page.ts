@@ -8,6 +8,19 @@ export const MARKER = {
   bootChecklist: 'init-checklist',
 } as const;
 
+type MarkerName = (typeof MARKER)[keyof typeof MARKER];
+const testId = (id: string) => `[data-testid="${id}"]`;
+
+// How each marker sits in the DOM. The spike recorded names only: the turn mark looks like a component
+// name rather than a test id, so its selector is unconfirmed until devtools/page-snapshot.js shows which
+// part matches on the real page.
+export const MARKER_SELECTOR: Readonly<Record<MarkerName, string>> = {
+  [MARKER.stopButton]: testId(MARKER.stopButton),
+  [MARKER.turnOpen]: `${testId(MARKER.turnOpen)}, [class*="${MARKER.turnOpen}"]`,
+  [MARKER.announcer]: testId(MARKER.announcer),
+  [MARKER.bootChecklist]: testId(MARKER.bootChecklist),
+};
+
 // The session data's worker_status when the worker is idle.
 export const WORKER_IDLE = 'idle';
 
@@ -29,4 +42,4 @@ export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;
 
 // Unconfirmed: the spike named the pane 'primary-pane' but didn't record its attribute; step 3's
 // real-page check confirms this selector.
-export const PANE_SELECTOR = '[data-testid="primary-pane"]';
+export const PANE_SELECTOR = testId('primary-pane');

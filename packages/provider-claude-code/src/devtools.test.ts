@@ -7,14 +7,17 @@ import { claudeCode } from './adapter.ts';
 // the selectors. These tests keep that copy equal to the adapter's.
 const snippet = readFileSync(new URL('../devtools/page-snapshot.js', import.meta.url), 'utf8');
 const { scope } = claudeCode;
+// Biome writes the snippet's strings in single quotes, and a key in quotes only when it needs them.
+const quoted = (text: string) => `'${text}'`;
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 describe('the page snapshot snippet', () => {
   it('reads only the session pane', () => {
-    expect(snippet).toContain(JSON.stringify(scope.paneSelector));
+    expect(snippet).toContain(quoted(scope.paneSelector));
   });
 
   it.each(scope.markers)('looks for $name with the adapter selector', ({ name, selector }) => {
-    expect(snippet).toContain(`${JSON.stringify(name)}: ${JSON.stringify(selector)}`);
+    expect(snippet).toMatch(new RegExp(`'?${literal(name)}'?: ${literal(quoted(selector))}`));
   });
 
   it('records no Stop click itself, since a snippet cannot see past clicks', () => {
