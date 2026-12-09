@@ -1,13 +1,18 @@
 import type { ProviderAdapter } from '@tabtender/core';
-import { MARKER, ORIGIN, PANE_SELECTOR, SESSION_DATA_PATH, SESSION_PAGE_PATH } from './page.ts';
+import {
+  MARKER,
+  ORIGIN,
+  PANE_SELECTOR,
+  SCOPE_MATCHES,
+  SESSION_DATA_PATH,
+  SESSION_PAGE_PATH,
+} from './page.ts';
 import { readSessionData } from './read-session-data.ts';
 import { readSignals } from './read-signals.ts';
 
-/** A claude.ai URL whose path matches the pattern; false for another site or a malformed URL. */
-function matches(url: string, pattern: RegExp): boolean {
-  if (!URL.canParse(url, ORIGIN)) return false;
-  const parsed = new URL(url, ORIGIN);
-  return parsed.origin === ORIGIN && pattern.test(parsed.pathname);
+/** A claude.ai URL whose path matches the pattern; false for another site or an unparsable URL. */
+function matches(url: URL | null, pattern: RegExp): boolean {
+  return url?.origin === ORIGIN && pattern.test(url.pathname);
 }
 
 export const claudeCode: ProviderAdapter = {
@@ -15,14 +20,14 @@ export const claudeCode: ProviderAdapter = {
   // The extension applies this through a CSS variable (AGENTS.md, "Design rules").
   accentColor: '#D97757',
   scope: {
-    matches: `${ORIGIN}/code/*`,
+    matches: SCOPE_MATCHES,
     paneSelector: PANE_SELECTOR,
-    markers: [MARKER.stopButton, MARKER.turnOpen, MARKER.announcer, MARKER.bootChecklist],
+    markers: Object.values(MARKER),
   },
-  // Pages are only ever absolute URLs; a relative one is not a session page.
-  isSessionPage: (url) => URL.canParse(url) && matches(url, SESSION_PAGE_PATH),
-  // The page's own requests may be relative to claude.ai.
-  isSessionDataRequest: (url) => matches(url, SESSION_DATA_PATH),
+  // Pages are only ever absolute URLs, so a relative one is not a session page; the page's own
+  // requests may be relative to claude.ai.
+  isSessionPage: (url) => matches(URL.parse(url), SESSION_PAGE_PATH),
+  isSessionDataRequest: (url) => matches(URL.parse(url, ORIGIN), SESSION_DATA_PATH),
   readSignals,
   readSessionData,
 };

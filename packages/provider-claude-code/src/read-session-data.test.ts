@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
-import { classify, type SessionData, type Signals } from '@tabtender/core';
+import { classify, type SessionData } from '@tabtender/core';
+import { sessionData, signals } from '@tabtender/core/testing';
 import { describe, expect, it } from 'vitest';
 import { readSessionData } from './read-session-data.ts';
 
@@ -8,30 +9,12 @@ const response = (name: string) =>
   JSON.parse(readFileSync(new URL(`../fixtures/session-data/${name}`, import.meta.url), 'utf8'));
 
 // The fixtures README: session-data captures assume a page with no open turn.
-const noOpenTurn: Signals = {
-  needsInput: false,
-  stopButton: false,
-  working: false,
-  turnFinished: false,
-  stopRequested: false,
-  starting: false,
-};
+const noOpenTurn = signals();
 
 const minimal = { id: 'cse_1', title: '<title>' };
 
-const data = (overrides: Partial<SessionData> = {}): SessionData => ({
-  sessionId: 'cse_1',
-  title: '<title>',
-  repo: null,
-  branch: null,
-  environmentId: null,
-  bucket: null,
-  workerIdle: null,
-  usageLimitReached: false,
-  unread: false,
-  statusLine: null,
-  ...overrides,
-});
+const data = (overrides: Partial<SessionData> = {}): SessionData =>
+  sessionData({ sessionId: 'cse_1', ...overrides });
 
 describe('readSessionData: the spike captures', () => {
   it.each<readonly [string, SessionData]>([

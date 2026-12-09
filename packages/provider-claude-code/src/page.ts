@@ -8,6 +8,9 @@ export const MARKER = {
   bootChecklist: 'init-checklist',
 } as const;
 
+// The session data's worker_status when the worker is idle.
+export const WORKER_IDLE = 'idle';
+
 export const TEXT = {
   needsInput: 'Needs your input',
   askingPrefix: 'Claude is asking: ',
@@ -18,6 +21,8 @@ export const TEXT = {
 } as const;
 
 export const ORIGIN = 'https://claude.ai';
+// The pages the extension watches; isSessionPage narrows them to session pages.
+export const SCOPE_MATCHES = `${ORIGIN}/code/*`;
 // Every captured session URL uses a cshk_ id; other pages under /code are not sessions.
 export const SESSION_PAGE_PATH = /^\/code\/cshk_[^/]+$/;
 export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;

@@ -1,31 +1,24 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { classify, type PageSnapshot, type Signals } from '@tabtender/core';
+import { signals } from '@tabtender/core/testing';
 import { describe, expect, it } from 'vitest';
 import { readSignals } from './read-signals.ts';
 
 const pageFixture = (name: string) =>
   JSON.parse(readFileSync(new URL(`../fixtures/page/${name}`, import.meta.url), 'utf8'));
 
-const quiet: Signals = {
-  needsInput: false,
-  stopButton: false,
-  working: false,
-  turnFinished: false,
-  stopRequested: false,
-  starting: false,
-};
-const signals = (overrides: Partial<Signals> = {}): Signals => ({ ...quiet, ...overrides });
+// A pane mid-turn, and one with no turn open.
+const OPEN_TURN = ['code-working-line', 'TurnStatusClayMark'];
+const IDLE_PANE = ['response-status-announcer', 'side-panel-toggle', 'code-working-line'];
 
 const snapshot = (overrides: Partial<PageSnapshot> = {}): PageSnapshot => ({
-  markers: ['response-status-announcer', 'side-panel-toggle', 'code-working-line'],
+  markers: OPEN_TURN,
   liveRegionTexts: [],
   labels: [],
   stopClicked: false,
   ...overrides,
 });
-
-const OPEN_TURN = ['code-working-line', 'TurnStatusClayMark'];
 
 describe('readSignals: the spike captures', () => {
   // Exactly the signals the core's fixture table uses (packages/core/src/domain/rules.test.ts).
@@ -46,37 +39,41 @@ describe('readSignals: the spike captures', () => {
 
 describe('readSignals: each signal on its own', () => {
   it.each<readonly [string, PageSnapshot]>([
-    [
-      'a "Needs your input" announcement',
-      snapshot({ markers: OPEN_TURN, liveRegionTexts: ['Needs your input'] }),
-    ],
-    [
-      'a "Needs your input" status label',
-      snapshot({ markers: OPEN_TURN, labels: ['Needs your input'] }),
-    ],
-    [
-      'a question announcement',
-      snapshot({ markers: OPEN_TURN, liveRegionTexts: ['Claude is asking: <question>'] }),
-    ],
-    ['a plan proposal', snapshot({ markers: OPEN_TURN, liveRegionTexts: ['Proposing plan'] })],
+    ['a "Needs your input" announcement', snapshot({ liveRegionTexts: ['Needs your input'] })],
+    ['a "Needs your input" status label', snapshot({ labels: ['Needs your input'] })],
+    ['a question announcement', snapshot({ liveRegionTexts: ['Claude is asking: <question>'] })],
+    ['a plan proposal', snapshot({ liveRegionTexts: ['Proposing plan'] })],
   ])('%s needs input', (_name, given) => {
     expect(readSignals(given)).toEqual(signals({ needsInput: true }));
   });
 
-  it('the Stop button marker is the Stop button', () => {
-    expect(readSignals(snapshot({ markers: [...OPEN_TURN, 'code-prompt-stop'] }))).toEqual(
-      signals({ stopButton: true }),
-    );
-  });
-
-  it('a "Working" announcement is working', () => {
-    expect(readSignals(snapshot({ markers: OPEN_TURN, liveRegionTexts: ['Working'] }))).toEqual(
-      signals({ working: true }),
-    );
+  it.each<readonly [string, PageSnapshot, Partial<Signals>]>([
+    [
+      'the Stop button marker is the Stop button',
+      snapshot({ markers: [...OPEN_TURN, 'code-prompt-stop'] }),
+      { stopButton: true },
+    ],
+    [
+      'a "Working" announcement is working',
+      snapshot({ liveRegionTexts: ['Working'] }),
+      { working: true },
+    ],
+    [
+      'a recorded Stop click requests a stop',
+      snapshot({ stopClicked: true }),
+      { stopRequested: true },
+    ],
+    [
+      'a step announcement ending in Stopped requests a stop',
+      snapshot({ liveRegionTexts: ['<step summary> Stopped'] }),
+      { stopRequested: true },
+    ],
+  ])('%s', (_name, given, expected) => {
+    expect(readSignals(given)).toEqual(signals(expected));
   });
 
   it('a "Working" status label alone is not working', () => {
-    expect(readSignals(snapshot({ markers: OPEN_TURN, labels: ['Working'] })).working).toBe(false);
+    expect(readSignals(snapshot({ labels: ['Working'] })).working).toBe(false);
   });
 
   it('the finished announcement finishes the turn even while the boot checklist shows', () => {
@@ -112,7 +109,7 @@ describe('readSignals: each signal on its own', () => {
   );
 
   it('a pane with no Stop button, turn mark or boot checklist has finished its turn', () => {
-    expect(readSignals(snapshot()).turnFinished).toBe(true);
+    expect(readSignals(snapshot({ markers: IDLE_PANE })).turnFinished).toBe(true);
   });
 
   it.each<readonly [string, string]>([
@@ -123,24 +120,10 @@ describe('readSignals: each signal on its own', () => {
     expect(readSignals(snapshot({ markers: [marker] })).turnFinished).toBe(false);
   });
 
-  it('a recorded Stop click requests a stop', () => {
-    expect(readSignals(snapshot({ markers: OPEN_TURN, stopClicked: true }))).toEqual(
-      signals({ stopRequested: true }),
-    );
-  });
-
-  it('a step announcement ending in Stopped requests a stop', () => {
-    expect(
-      readSignals(snapshot({ markers: OPEN_TURN, liveRegionTexts: ['<step summary> Stopped'] })),
-    ).toEqual(signals({ stopRequested: true }));
-  });
-
   it.each(['Stopped', 'Stopped <step summary>', '<step summary>Stopped'])(
     '"%s" is not a cut-off step',
     (text) => {
-      expect(
-        readSignals(snapshot({ markers: OPEN_TURN, liveRegionTexts: [text] })).stopRequested,
-      ).toBe(false);
+      expect(readSignals(snapshot({ liveRegionTexts: [text] })).stopRequested).toBe(false);
     },
   );
 
@@ -151,7 +134,7 @@ describe('readSignals: each signal on its own', () => {
     'Proposing plan soon',
     'Working on it',
   ])('"%s" is not a status announcement', (text) => {
-    expect(readSignals(snapshot({ markers: OPEN_TURN, liveRegionTexts: [text] }))).toEqual(quiet);
+    expect(readSignals(snapshot({ liveRegionTexts: [text] }))).toEqual(signals());
   });
 
   it('never reports Starting until a new session is captured, even with the boot checklist', () => {
