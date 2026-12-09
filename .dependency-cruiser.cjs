@@ -47,6 +47,13 @@ module.exports = {
       to: { path: ['^packages/provider-', '^apps/'], pathNot: '^packages/provider-$1/' },
     },
     {
+      name: 'browser-code-uses-no-node',
+      severity: 'error',
+      comment: 'Packages and the extension run in the browser: no Node built-ins outside tests.',
+      from: { path: '^(packages/[^/]+|apps/extension)/src/', pathNot: TESTS },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
       name: 'no-test-fakes-in-production',
       severity: 'error',
       comment: 'The in-memory port fakes are for tests only.',
@@ -63,6 +70,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
+    // Read imports only; triple-slash type references (e.g. Node types for a test) are not dependencies.
+    moduleSystems: ['es6', 'cjs'],
     exclude: { path: ['\\.wxt/', '\\.output/'] },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.base.json' },
