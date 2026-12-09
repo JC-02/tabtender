@@ -1,5 +1,7 @@
 // Layer rules from AGENTS.md ("Layers"). `pnpm arch` fails when any of them is broken.
 /** @type {import('dependency-cruiser').IConfiguration} */
+const TESTS = '\\.test\\.[cm]?[jt]s$';
+
 module.exports = {
   forbidden: [
     {
@@ -13,14 +15,14 @@ module.exports = {
       name: 'domain-is-pure',
       severity: 'error',
       comment: 'The domain is pure functions and types: it imports only other domain files.',
-      from: { path: '^packages/core/src/domain/' },
+      from: { path: '^packages/core/src/domain/', pathNot: TESTS },
       to: { pathNot: '^packages/core/src/domain/' },
     },
     {
       name: 'ports-see-only-domain',
       severity: 'error',
       comment: 'Ports are interfaces over domain types; they import nothing else.',
-      from: { path: '^packages/core/src/ports/' },
+      from: { path: '^packages/core/src/ports/', pathNot: TESTS },
       to: { pathNot: '^packages/core/src/(domain|ports)/' },
     },
     {
@@ -34,7 +36,7 @@ module.exports = {
       name: 'core-has-no-dependencies',
       severity: 'error',
       comment: 'The core uses no npm packages or Node built-ins, so it runs anywhere.',
-      from: { path: '^packages/core/' },
+      from: { path: '^packages/core/', pathNot: TESTS },
       to: { dependencyTypes: ['npm', 'npm-dev', 'npm-optional', 'npm-peer', 'core'] },
     },
     {
@@ -43,6 +45,13 @@ module.exports = {
       comment: 'A provider adapter never imports another provider or the extension app.',
       from: { path: '^packages/provider-([^/]+)/' },
       to: { path: ['^packages/provider-', '^apps/'], pathNot: '^packages/provider-$1/' },
+    },
+    {
+      name: 'no-test-fakes-in-production',
+      severity: 'error',
+      comment: 'The in-memory port fakes are for tests only.',
+      from: { pathNot: [TESTS, '^packages/core/src/testing/'] },
+      to: { path: '^packages/core/src/testing/' },
     },
     {
       name: 'not-to-unresolvable',
