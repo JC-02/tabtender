@@ -26,10 +26,10 @@ export function classify({ unloaded, page, session }: RuleInput): Verdict {
   if (unloaded) return { status: 'unknown', cause: 'unloaded' };
   if (page.needsInput || session?.bucket === 'blocked') return { status: 'needs-input' };
   if (page.stopButton && page.working) return { status: 'working' };
+  if (page.turnFinished && page.stopRequested) return { status: 'stopped' };
   if (session?.bucket === 'working' && session.workerIdle === true && !page.stopButton) {
     return { status: 'watching' };
   }
-  if (page.turnFinished && page.stopRequested) return { status: 'stopped' };
   if (session?.usageLimitReached) return { status: 'failed', reason: 'usage-limit' };
   if (session?.bucket === 'failed') return { status: 'failed', reason: 'platform' };
   if (page.turnFinished) return { status: 'done' };

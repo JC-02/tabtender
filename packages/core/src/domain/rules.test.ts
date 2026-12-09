@@ -200,6 +200,14 @@ describe('classify: priority conflicts', () => {
       { status: 'watching' },
     ],
     [
+      'Stopped wins over Watching session data',
+      input({
+        page: page({ turnFinished: true, stopRequested: true }),
+        session: session({ bucket: 'working', workerIdle: true }),
+      }),
+      { status: 'stopped' },
+    ],
+    [
       'Stopped wins over a failed session',
       input({
         page: page({ turnFinished: true, stopRequested: true }),
