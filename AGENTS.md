@@ -127,8 +127,6 @@ Every change is written test-first and checked against the same list before it m
 
 ## Coverage policy
 
-100% lines, branches, functions and statements, enforced.
-
 - 100% lines, branches, functions and statements on unit and integration tests, enforced in CI.
 - Browser tests cover user scenarios: every status, two windows, tab moved, closed or unloaded. Line coverage inside a loaded extension isn't reliably measurable, so entry points stay humble.
 - There is no server; the service worker is the background and is covered like everything else.
