@@ -60,6 +60,47 @@ describe('watchPane', () => {
     expect(lastSnapshot()?.liveRegionTexts).toEqual(['Claude finished the response']);
   });
 
+  describe('skips changes that cannot change the snapshot, so a streaming reply costs little', () => {
+    const CONVERSATION =
+      '<main data-testid="primary-pane"><p class="a">Claude writes</p>' +
+      '<p aria-live="polite">Working</p><button>Copy</button></main>';
+    const element = (selector: string) => pane().querySelector(selector) as HTMLElement;
+    const settled = async (change: () => void) => {
+      document.body.insertAdjacentHTML('beforeend', CONVERSATION);
+      watch();
+      on.snapshot.mockClear();
+      change();
+      await flush();
+    };
+
+    it('skips text streaming into the conversation', async () => {
+      await settled(() => {
+        (element('p.a').firstChild as Text).data = 'Claude writes more';
+        element('p.a').append(' and more');
+      });
+      expect(on.snapshot).not.toHaveBeenCalled();
+    });
+
+    it('skips class and style changes', async () => {
+      await settled(() => {
+        element('p.a').className = 'b';
+        element('p.a').style.color = 'red';
+      });
+      expect(on.snapshot).not.toHaveBeenCalled();
+    });
+
+    it.each<readonly [string, () => void]>([
+      ['text in a live region', () => ((element('[aria-live]').firstChild as Text).data = 'Done')],
+      ['text in a label', () => ((element('button').firstChild as Text).data = 'Stop')],
+      ['an element added anywhere', () => element('p.a').append(document.createElement('div'))],
+      ['an element removed', () => element('button').remove()],
+      ['any other attribute', () => element('p.a').setAttribute('data-testid', 'code-prompt-stop')],
+    ])('reads again for %s', async (_name, change) => {
+      await settled(change);
+      expect(on.snapshot).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('ignores changes outside the pane', async () => {
     document.body.insertAdjacentHTML('beforeend', PANE);
     watch();
@@ -126,7 +167,7 @@ describe('watchPane', () => {
     watch();
     stop();
     on.snapshot.mockClear();
-    pane().append('change');
+    pane().append(document.createElement('p'));
     (pane().querySelector('div') as HTMLElement).click();
     pane().remove();
     await flush();
