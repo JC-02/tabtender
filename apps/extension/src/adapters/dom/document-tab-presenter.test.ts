@@ -19,7 +19,13 @@ const flush = () => new Promise((resolve) => queueMicrotask(() => resolve(undefi
 const workingDot = () => icons()[0]?.split(' dot@')[1];
 
 let reducedMotion = false;
-const presenter = () => new DocumentTabPresenter(document, window, () => reducedMotion);
+// Every presenter is given back after its test, so no observer outlives it into the next one.
+const created: DocumentTabPresenter[] = [];
+const presenter = () => {
+  const tab = new DocumentTabPresenter(document, globalThis, () => reducedMotion);
+  created.push(tab);
+  return tab;
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -28,6 +34,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  for (const tab of created.splice(0)) tab.restore();
   vi.useRealTimers();
 });
 
@@ -100,6 +107,23 @@ describe('DocumentTabPresenter', () => {
     expect(icons()).toEqual(['done', 'done']);
     tab.restore();
     expect(icons()).toEqual(['/other.svg', '/added.svg']);
+  });
+
+  it('gives back an icon link that had no href as it was', () => {
+    document.head.innerHTML = '<title>Claude Code</title><link rel="icon">';
+    const tab = presenter();
+    tab.show({ title: 'Fix auth', status: 'done', lit: false });
+    tab.restore();
+    expect(document.querySelector('link')?.hasAttribute('href')).toBe(false);
+  });
+
+  it('ignores a page change made as it gives the tab back', async () => {
+    const tab = presenter();
+    tab.show({ title: 'Fix auth', status: 'done', lit: false });
+    document.title = 'Page title';
+    tab.restore();
+    await flush();
+    expect(document.title).toBe('Page title');
   });
 
   it('stops watching the page once it has given the tab back', async () => {
