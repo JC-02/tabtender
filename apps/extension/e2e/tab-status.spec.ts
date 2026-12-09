@@ -56,6 +56,28 @@ test('working, then Stop clicked: the finished turn shows as stopped', async ({ 
   await expect(tab).toHaveTitle(SESSION_TITLE);
 });
 
+test('a turn stopped by the usage limit shows as failed, and stays failed once the error clears', async ({
+  context,
+}) => {
+  const tab = await context.newPage();
+  await tab.goto(SESSION_URL);
+
+  await showState(tab, snapshot('working'));
+  await expect.poll(() => favicon(tab)).toBe('working');
+
+  const limited = snapshot('usage-limit');
+  await showState(tab, limited);
+  await expect.poll(() => favicon(tab)).toBe('failed lit');
+  await expect(tab).toHaveTitle(SESSION_TITLE);
+
+  // The error announcement clears after a while, as the finished one does.
+  await showState(tab, {
+    ...limited,
+    liveRegionTexts: limited.liveRegionTexts.filter((text) => !text.includes('error')),
+  });
+  expect(await favicon(tab)).toBe('failed lit');
+});
+
 test('a page in no known state keeps its own favicon', async ({ context }) => {
   const tab = await context.newPage();
   await tab.goto(SESSION_URL);

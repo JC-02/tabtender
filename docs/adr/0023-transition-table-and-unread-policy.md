@@ -11,7 +11,7 @@ Decision 0006 chose a typed transition table. A new verdict can repeat the curre
 
 - `TRANSITIONS` (not exported from the package, so callers can't change the policy) lists every pair of current status (9) and verdict status (8) as one of `changed`, `same`, `absorbed` or `rejected`, the same words `applyVerdict` reports as its outcome, laid out one row per current status.
 - `same`: the status holds; a new Failed reason or Unknown cause is taken without lighting up again.
-- `absorbed`: Idle stays Idle on Done or Stopped, so a viewed tab does not light up again; Stopped stays Stopped on Done, so a stopped turn is not relabelled once its Stop signal clears.
+- `absorbed`: Idle stays Idle on Done or Stopped, so a viewed tab does not light up again; Stopped stays Stopped on Done, so a stopped turn is not relabelled once its Stop signal clears; Failed stays Failed on Done for the same reason, once a provider's error announcement clears.
 - `rejected`: a move into Starting from anything but Unknown. A session boots once; the only later boot captured, a worker restart, is really a Stopped turn. The record keeps its status, which is safe because Starting never lights up.
 - `applyVerdict(record, verdict, now)` returns `{ outcome, record }` with outcome `changed`, `same`, `absorbed` or `rejected`; the record is returned untouched for anything but `changed`.
 - Unknown is treated as a pause: entering it keeps `unread` and records `statusBeforeUnknown`, and the verdict that leaves Unknown is judged from that status. A repeated Unknown is a no-op. Viewing a briefly Unknown tab rests the remembered status too, so a viewed tab that was briefly unloaded or unmatched comes back Idle, not lit.

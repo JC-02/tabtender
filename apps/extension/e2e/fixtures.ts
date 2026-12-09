@@ -3,7 +3,7 @@
 import { fileURLToPath } from 'node:url';
 import { type BrowserContext, test as base, chromium } from '@playwright/test';
 
-const extensionPath = fileURLToPath(new URL('../.output/chrome-mv3', import.meta.url));
+export const extensionPath = fileURLToPath(new URL('../.output/chrome-mv3', import.meta.url));
 
 export const test = base.extend<{ context: BrowserContext; extensionId: string }>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixtures take their dependencies as a destructured object.

@@ -102,6 +102,8 @@ export function signals(overrides: Partial<Signals> = {}): Signals {
     turnFinished: false,
     stopRequested: false,
     starting: false,
+    turnFailed: false,
+    usageLimit: false,
     ...overrides,
   };
 }

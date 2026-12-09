@@ -11,6 +11,8 @@ const pageFixture = (name: string) =>
 // A pane mid-turn, and one with no turn open.
 const OPEN_TURN = ['code-working-line', 'TurnStatusClayMark'];
 const IDLE_PANE = ['response-status-announcer', 'side-panel-toggle', 'code-working-line'];
+// A curly apostrophe, as the page writes it.
+const ERROR_ANNOUNCED = 'Claude’s response stopped with an error';
 
 const snapshot = (overrides: Partial<PageSnapshot> = {}): PageSnapshot => ({
   markers: OPEN_TURN,
@@ -29,6 +31,7 @@ describe('readSignals: the spike captures', () => {
     ['needs-input-plan.json', signals({ needsInput: true })],
     ['stopped-by-user.json', signals({ turnFinished: true, stopRequested: true })],
     ['worker-crash.json', signals({ turnFinished: true, stopRequested: true })],
+    ['usage-limit.json', signals({ turnFinished: true, turnFailed: true, usageLimit: true })],
   ])('page/%s', (name, expected) => {
     const { snapshot: captured, expected: status } = pageFixture(name);
     const read = readSignals(captured);
@@ -91,7 +94,7 @@ describe('readSignals: each signal on its own', () => {
     ['the Stop button', ['code-prompt-stop']],
     ['the turn mark', OPEN_TURN],
   ])(
-    'a lingering finished or stopped announcement does not end a turn that %s shows is open',
+    'a lingering finished, stopped or error announcement does not end a turn that %s shows is open',
     (_name, markers) => {
       const read = readSignals(
         snapshot({
@@ -99,6 +102,7 @@ describe('readSignals: each signal on its own', () => {
           liveRegionTexts: [
             'Claude finished the response',
             '<step summary> Stopped',
+            ERROR_ANNOUNCED,
             'Claude is responding',
           ],
         }),
@@ -135,6 +139,40 @@ describe('readSignals: each signal on its own', () => {
     'Working on it',
   ])('"%s" is not a status announcement', (text) => {
     expect(readSignals(snapshot({ liveRegionTexts: [text] }))).toEqual(signals());
+  });
+
+  it('the error announcement ends the turn in an error', () => {
+    expect(
+      readSignals(snapshot({ markers: IDLE_PANE, liveRegionTexts: [ERROR_ANNOUNCED] })),
+    ).toEqual(signals({ turnFinished: true, turnFailed: true }));
+  });
+
+  it('the usage-limit card in the pane is the usage-limit signal', () => {
+    expect(
+      readSignals(snapshot({ markers: [...IDLE_PANE, 'usage-limit-card-gauge'] })).usageLimit,
+    ).toBe(true);
+  });
+
+  it.each([
+    ERROR_ANNOUNCED.replace('’', "'"),
+    `${ERROR_ANNOUNCED}.`,
+    'Weekly limit reached · Get more usage to keep working · Resets <date>',
+  ])('"%s" is not a failed turn', (text) => {
+    expect(readSignals(snapshot({ markers: IDLE_PANE, liveRegionTexts: [text] })).turnFailed).toBe(
+      false,
+    );
+  });
+
+  it('a finished tab showing only the account-wide limit banner stays Done', () => {
+    const read = readSignals(
+      snapshot({
+        markers: IDLE_PANE,
+        liveRegionTexts: ['Weekly limit reached · Get more usage to keep working · Resets <date>'],
+        labels: ['Weekly limit reached'],
+      }),
+    );
+    expect(read).toEqual(signals({ turnFinished: true }));
+    expect(classify({ unloaded: false, page: read, session: null }).status).toBe('done');
   });
 
   it('never reports Starting until a new session is captured, even with the boot checklist', () => {

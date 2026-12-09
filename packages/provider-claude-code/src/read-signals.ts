@@ -29,5 +29,9 @@ export function readSignals({
     stopRequested: stopClicked || liveRegionTexts.some((text) => text.endsWith(TEXT.stoppedSuffix)),
     // Unconfirmed until a new session is captured booting (fixtures/README.md).
     starting: false,
+    // Failed also needs the turn to finish (ADR 0022), so a lingering error can't fail an open one. The
+    // account-wide limit banner is never read: only the card in this session's transcript marks the limit.
+    turnFailed: announced(TEXT.turnError),
+    usageLimit: shows(MARKER.usageLimitCard),
   };
 }

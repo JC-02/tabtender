@@ -32,6 +32,11 @@ How the page signals are read:
 | `turnFinished`  | no Stop button or turn mark, and either "Claude finished the response" or no boot checklist |
 | `stopRequested` | a recorded Stop click, or an announcement ending in " Stopped"                              |
 | `starting`      | always false until a new session is captured booting                                        |
+| `turnFailed`    | "Claude’s response stopped with an error" (curly apostrophe); Failed once the turn finishes |
+| `usageLimit`    | the `usage-limit-card-gauge` marker (the limit card in this session's transcript)           |
+
+The composer's "Weekly limit reached" banner is account-wide, so it shows in every session and is never
+read for a status: a finished tab with only the banner stays Done.
 
 ## Capturing
 
@@ -49,7 +54,10 @@ holds the same selectors as `src/page.ts`; `src/devtools.test.ts` fails if they 
 - The core's status rules are tested with each fixture written as the signals this adapter should produce
   (`packages/core/src/domain/rules.test.ts`); `readSignals` must produce exactly those.
 - Set `turnFinished` only once a turn has ended, never for a session still booting, and leave
-  `usageLimitReached` and `starting` unset until a capture confirms how the page shows them (ADR 0022).
+  the session data's `usageLimitReached` and `starting` unset until a capture confirms how they show
+  (ADR 0022). The usage limit is read from the page instead (`usage-limit.json`).
+- The limit card stays in the transcript. A later platform error in the same session, with the old card
+  still showing, would read as usage-limit; a capture of that case would settle it.
 - A second question asked straight after a first one, with no Working phase between, keeps the status
   Needs input and does not light up again (ADR 0023). If a capture shows that happening, this adapter
   needs a signal for a new question.

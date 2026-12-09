@@ -43,6 +43,11 @@ const fixtures: ReadonlyArray<readonly [string, RuleInput, Verdict]> = [
     { status: 'stopped' },
   ],
   [
+    'page/usage-limit.json',
+    input({ page: page({ turnFinished: true, turnFailed: true, usageLimit: true }) }),
+    { status: 'failed', reason: 'usage-limit' },
+  ],
+  [
     'session-data/no-repo-blocked.json',
     input({ session: session({ bucket: 'blocked', workerIdle: true }) }),
     { status: 'needs-input' },
@@ -100,6 +105,16 @@ describe('classify: each rule on its own', () => {
     [
       'a reached usage limit is Failed, reason usage-limit',
       input({ session: session({ usageLimitReached: true }) }),
+      { status: 'failed', reason: 'usage-limit' },
+    ],
+    [
+      'a turn that ended in an error is Failed, reason platform',
+      input({ page: page({ turnFinished: true, turnFailed: true }) }),
+      { status: 'failed', reason: 'platform' },
+    ],
+    [
+      'a turn that ended in an error with the usage-limit card is Failed, reason usage-limit',
+      input({ page: page({ turnFinished: true, turnFailed: true, usageLimit: true }) }),
       { status: 'failed', reason: 'usage-limit' },
     ],
     ['a finished turn is Done', input({ page: page({ turnFinished: true }) }), { status: 'done' }],
@@ -203,6 +218,55 @@ describe('classify: priority conflicts', () => {
       { status: 'failed', reason: 'usage-limit' },
     ],
     [
+      'an error on the page without the card is a platform failure, not Done',
+      input({ page: page({ turnFinished: true, turnFailed: true }) }),
+      { status: 'failed', reason: 'platform' },
+    ],
+    [
+      'Stopped wins over an error on the page',
+      input({ page: page({ turnFinished: true, stopRequested: true, turnFailed: true }) }),
+      { status: 'stopped' },
+    ],
+    [
+      'an error on the page wins over Watching session data',
+      input({
+        page: page({ turnFinished: true, turnFailed: true }),
+        session: session({ bucket: 'working', workerIdle: true }),
+      }),
+      { status: 'failed', reason: 'platform' },
+    ],
+    [
+      'Needs input wins over an error on the page',
+      input({ page: page({ needsInput: true, turnFailed: true, usageLimit: true }) }),
+      { status: 'needs-input' },
+    ],
+    [
+      'Working wins over an error on the page',
+      input({ page: page({ stopButton: true, working: true, turnFailed: true }) }),
+      { status: 'working' },
+    ],
+    [
+      'the page says usage limit even when session data says platform failure',
+      input({
+        page: page({ turnFinished: true, turnFailed: true, usageLimit: true }),
+        session: session({ bucket: 'failed' }),
+      }),
+      { status: 'failed', reason: 'usage-limit' },
+    ],
+    [
+      'a usage limit in the session data is the reason for an error on the page',
+      input({
+        page: page({ turnFinished: true, turnFailed: true }),
+        session: session({ usageLimitReached: true }),
+      }),
+      { status: 'failed', reason: 'usage-limit' },
+    ],
+    [
+      'the usage-limit card is the reason when the session data says the bucket failed',
+      input({ page: page({ usageLimit: true }), session: session({ bucket: 'failed' }) }),
+      { status: 'failed', reason: 'usage-limit' },
+    ],
+    [
       'Stopped wins over Starting (a crashed worker restarting)',
       input({ page: page({ turnFinished: true, stopRequested: true, starting: true }) }),
       { status: 'stopped' },
@@ -227,6 +291,11 @@ describe('classify: signals that are not enough on their own', () => {
     ['the Stop button alone', input({ page: page({ stopButton: true }) })],
     ['a working signal without the Stop button', input({ page: page({ working: true }) })],
     ['a Stop request before the turn ends', input({ page: page({ stopRequested: true }) })],
+    ['the usage-limit card without an error', input({ page: page({ usageLimit: true }) })],
+    [
+      'an error announced while the turn is still open',
+      input({ page: page({ turnFailed: true, usageLimit: true }) }),
+    ],
     [
       'a working bucket with a busy worker',
       input({ session: session({ bucket: 'working', workerIdle: false }) }),

@@ -1,0 +1,22 @@
+{
+  "description": "A turn stopped by the weekly usage limit: the error announcement, the limit card in the transcript (usage-limit-card-gauge) and the account-wide composer banner.",
+  "capturedOn": "2026-12-09",
+  "source": "Spike captures, \"Usage limit reached\" (primary pane)",
+  "snapshot": {
+    "markers": [
+      "response-status-announcer",
+      "side-panel-toggle",
+      "code-working-line",
+      "usage-limit-card-gauge"
+    ],
+    "liveRegionTexts": [
+      "Unread response",
+      "Claude’s response stopped with an error",
+      "<step summary>",
+      "Weekly limit reached · Get more usage to keep working · Resets <date>"
+    ],
+    "labels": ["Try again", "Open usage settings"],
+    "stopClicked": false
+  },
+  "expected": "failed"
+}

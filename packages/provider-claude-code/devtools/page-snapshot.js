@@ -10,6 +10,7 @@
     TurnStatusClayMark: '[data-testid="TurnStatusClayMark"], [class*="TurnStatusClayMark"]',
     'response-status-announcer': '[data-testid="response-status-announcer"]',
     'init-checklist': '[data-testid="init-checklist"]',
+    'usage-limit-card-gauge': '[data-testid="usage-limit-card-gauge"]',
   };
 
   const pane = document.querySelector(PANE);
