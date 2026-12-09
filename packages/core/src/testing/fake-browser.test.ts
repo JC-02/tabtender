@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   FakeBadge,
   FakeClock,
+  FakeTabControl,
   FakeTabPresenter,
   InMemoryMessageBus,
   InMemorySessionStore,
@@ -50,17 +51,29 @@ describe('InMemorySessionStore', () => {
 });
 
 describe('FakeBadge', () => {
-  it('remembers the latest count per window', async () => {
+  it('remembers the latest attention per window', async () => {
     const badge = new FakeBadge();
-    await badge.setCount(1, 2);
-    await badge.setCount(1, 0);
-    await badge.setCount(2, 5);
-    expect(badge.counts).toEqual(
+    await badge.show(1, { count: 2, status: 'done' });
+    await badge.show(1, { count: 0, status: null });
+    await badge.show(2, { count: 5, status: 'needs-input' });
+    expect(badge.shown).toEqual(
       new Map([
-        [1, 0],
-        [2, 5],
+        [1, { count: 0, status: null }],
+        [2, { count: 5, status: 'needs-input' }],
       ]),
     );
+  });
+});
+
+describe('FakeTabControl', () => {
+  it('remembers the tabs it was asked to keep loaded, until released', async () => {
+    const tabs = new FakeTabControl();
+    await tabs.keepLoaded(3);
+    await tabs.keepLoaded(3);
+    await tabs.keepLoaded(4);
+    expect(tabs.kept).toEqual(new Set([3, 4]));
+    await tabs.release(3);
+    expect(tabs.kept).toEqual(new Set([4]));
   });
 });
 

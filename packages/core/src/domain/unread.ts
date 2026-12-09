@@ -4,7 +4,17 @@
 import type { SessionRecord } from './session.ts';
 import type { Status } from './status.ts';
 
-const LIGHTING: ReadonlySet<Status> = new Set<Status>(['needs-input', 'done', 'stopped', 'failed']);
+/** The statuses that light up, most urgent first: the toolbar badge's order (docs/adr/0030). */
+export const LIT_STATUSES = [
+  'needs-input',
+  'failed',
+  'stopped',
+  'done',
+] as const satisfies readonly Status[];
+
+export type LitStatus = (typeof LIT_STATUSES)[number];
+
+const LIGHTING: ReadonlySet<Status> = new Set<Status>(LIT_STATUSES);
 
 export function lightsUp(status: Status): boolean {
   return LIGHTING.has(status);

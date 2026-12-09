@@ -1,4 +1,6 @@
-/** The per-window attention count on the toolbar icon. */
+import type { Attention } from '../domain/attention.ts';
+
+/** The per-window attention badge on the toolbar icon. */
 export interface Badge {
-  setCount(windowId: number, count: number): Promise<void>;
+  show(windowId: number, attention: Attention): Promise<void>;
 }

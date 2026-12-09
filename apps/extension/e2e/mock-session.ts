@@ -65,6 +65,14 @@ export async function serveMockSession(context: BrowserContext): Promise<void> {
   });
 }
 
+/**
+ * The user returns to the tab. Playwright keeps every tab visible and never fires visibilitychange
+ * itself (plain Chromium does), so this fires the event Chrome sends when the tab is shown again.
+ */
+export async function viewTab(tab: Page): Promise<void> {
+  await tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+}
+
 /** Shows a captured state in the pane. */
 export async function showState(tab: Page, state: PageSnapshot): Promise<void> {
   await tab.locator('[data-testid="primary-pane"]').evaluate((pane, html) => {

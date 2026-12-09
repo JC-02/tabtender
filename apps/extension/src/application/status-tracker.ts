@@ -86,13 +86,14 @@ export class StatusTracker {
   }
 
   #leave(): void {
+    // Only a tab that showed something gives it back, so a page load doesn't report leaving.
+    if (this.#shown !== null) this.presenter.restore();
     this.#record = null;
     this.#session = null;
     this.#snapshot = null;
     this.#stopClicked = false;
     this.#stopShown = false;
     this.#shown = null;
-    this.presenter.restore();
   }
 
   #update(): void {

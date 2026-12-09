@@ -1,11 +1,13 @@
 // In-memory fakes of the browser ports, for application-layer tests. Never imported by production code
 // (enforced by .dependency-cruiser.cjs).
+import type { Attention } from '../domain/attention.ts';
 import type { SessionData, SessionRecord } from '../domain/session.ts';
 import type { Signals } from '../domain/signals.ts';
 import type { Badge } from '../ports/badge.ts';
 import type { Clock } from '../ports/clock.ts';
 import type { MessageBus, Unsubscribe } from '../ports/message-bus.ts';
 import type { SessionStore } from '../ports/session-store.ts';
+import type { TabControl } from '../ports/tab-control.ts';
 import type { TabPresentation, TabPresenter } from '../ports/tab-presenter.ts';
 
 export class FakeClock implements Clock {
@@ -38,9 +40,22 @@ export class InMemorySessionStore implements SessionStore {
 }
 
 export class FakeBadge implements Badge {
-  readonly counts = new Map<number, number>();
-  async setCount(windowId: number, count: number): Promise<void> {
-    this.counts.set(windowId, count);
+  readonly shown = new Map<number, Attention>();
+
+  async show(windowId: number, attention: Attention): Promise<void> {
+    this.shown.set(windowId, attention);
+  }
+}
+
+export class FakeTabControl implements TabControl {
+  readonly kept = new Set<number>();
+
+  async keepLoaded(tabId: number): Promise<void> {
+    this.kept.add(tabId);
+  }
+
+  async release(tabId: number): Promise<void> {
+    this.kept.delete(tabId);
   }
 }
 

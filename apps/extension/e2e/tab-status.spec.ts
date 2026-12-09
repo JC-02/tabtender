@@ -12,6 +12,7 @@ import {
   serveMockSession,
   showState,
   snapshot,
+  viewTab,
 } from './mock-session';
 
 test.beforeEach(async ({ context }) => serveMockSession(context));
@@ -36,9 +37,7 @@ test('working, then needs input, then done; viewing the tab rests it as idle', a
   await expect.poll(() => favicon(tab)).toBe('done lit');
   await expect(tab).toHaveTitle(SESSION_TITLE);
 
-  // Returning to the tab: Playwright keeps every tab visible and never fires visibilitychange itself
-  // (plain Chromium does), so the test fires the event Chrome sends when the tab is shown again.
-  await tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await viewTab(tab);
   await expect.poll(() => favicon(tab)).toBe('idle');
   await expect(tab).toHaveTitle(SESSION_TITLE);
 });
