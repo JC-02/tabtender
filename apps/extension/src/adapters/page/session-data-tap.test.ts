@@ -39,7 +39,7 @@ describe('installTap', () => {
     const { target, deliver } = setup();
     const response = await target.fetch(SESSION);
     await settle();
-    expect(deliver).toHaveBeenCalledWith({ id: 1 });
+    expect(deliver).toHaveBeenCalledWith({ id: 1 }, SESSION);
     expect(await response.json()).toEqual({ id: 1 });
   });
 

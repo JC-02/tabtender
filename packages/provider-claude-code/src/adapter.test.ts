@@ -68,4 +68,15 @@ describe('claudeCode adapter', () => {
   ])('isSessionDataRequest(%s) is %s', (url, expected) => {
     expect(claudeCode.isSessionDataRequest(url)).toBe(expected);
   });
+
+  it.each<readonly [string, string, boolean]>([
+    // The live page and its request share the session_ id (seen 2026-12-09).
+    ['/v1/code/sessions/session_a?x=1', 'https://claude.ai/code/session_a', true],
+    ['https://claude.ai/v1/code/sessions/session_a', 'https://claude.ai/code/session_a', true],
+    ['/v1/code/sessions/session_b', 'https://claude.ai/code/session_a', false],
+    // A cshk_ page names no session_ id, so its data can't be told apart (spike captures).
+    ['/v1/code/sessions/session_b', 'https://claude.ai/code/cshk_a', true],
+  ])('isSessionDataFor(%s, %s) is %s', (request, page, expected) => {
+    expect(claudeCode.isSessionDataFor(request, page)).toBe(expected);
+  });
 });
