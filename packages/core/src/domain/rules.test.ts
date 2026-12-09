@@ -109,12 +109,12 @@ describe('classify: each rule on its own', () => {
     ],
     [
       'a turn that ended in an error is Failed, reason platform',
-      input({ page: page({ turnFailed: true }) }),
+      input({ page: page({ turnFinished: true, turnFailed: true }) }),
       { status: 'failed', reason: 'platform' },
     ],
     [
       'a turn that ended in an error with the usage-limit card is Failed, reason usage-limit',
-      input({ page: page({ turnFailed: true, usageLimit: true }) }),
+      input({ page: page({ turnFinished: true, turnFailed: true, usageLimit: true }) }),
       { status: 'failed', reason: 'usage-limit' },
     ],
     ['a finished turn is Done', input({ page: page({ turnFinished: true }) }), { status: 'done' }],
@@ -218,11 +218,6 @@ describe('classify: priority conflicts', () => {
       { status: 'failed', reason: 'usage-limit' },
     ],
     [
-      'a usage limit on the page wins over a finished turn',
-      input({ page: page({ turnFinished: true, turnFailed: true, usageLimit: true }) }),
-      { status: 'failed', reason: 'usage-limit' },
-    ],
-    [
       'an error on the page without the card is a platform failure, not Done',
       input({ page: page({ turnFinished: true, turnFailed: true }) }),
       { status: 'failed', reason: 'platform' },
@@ -253,9 +248,22 @@ describe('classify: priority conflicts', () => {
     [
       'the page says usage limit even when session data says platform failure',
       input({
-        page: page({ turnFailed: true, usageLimit: true }),
+        page: page({ turnFinished: true, turnFailed: true, usageLimit: true }),
         session: session({ bucket: 'failed' }),
       }),
+      { status: 'failed', reason: 'usage-limit' },
+    ],
+    [
+      'a usage limit in the session data is the reason for an error on the page',
+      input({
+        page: page({ turnFinished: true, turnFailed: true }),
+        session: session({ usageLimitReached: true }),
+      }),
+      { status: 'failed', reason: 'usage-limit' },
+    ],
+    [
+      'the usage-limit card is the reason when the session data says the bucket failed',
+      input({ page: page({ usageLimit: true }), session: session({ bucket: 'failed' }) }),
       { status: 'failed', reason: 'usage-limit' },
     ],
     [
@@ -284,6 +292,10 @@ describe('classify: signals that are not enough on their own', () => {
     ['a working signal without the Stop button', input({ page: page({ working: true }) })],
     ['a Stop request before the turn ends', input({ page: page({ stopRequested: true }) })],
     ['the usage-limit card without an error', input({ page: page({ usageLimit: true }) })],
+    [
+      'an error announced while the turn is still open',
+      input({ page: page({ turnFailed: true, usageLimit: true }) }),
+    ],
     [
       'a working bucket with a busy worker',
       input({ session: session({ bucket: 'working', workerIdle: false }) }),

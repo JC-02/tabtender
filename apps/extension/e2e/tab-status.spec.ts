@@ -75,7 +75,6 @@ test('a turn stopped by the usage limit shows as failed, and stays failed once t
     ...limited,
     liveRegionTexts: limited.liveRegionTexts.filter((text) => !text.includes('error')),
   });
-  await tab.waitForTimeout(100);
   expect(await favicon(tab)).toBe('failed lit');
 });
 

@@ -11,6 +11,8 @@ const pageFixture = (name: string) =>
 // A pane mid-turn, and one with no turn open.
 const OPEN_TURN = ['code-working-line', 'TurnStatusClayMark'];
 const IDLE_PANE = ['response-status-announcer', 'side-panel-toggle', 'code-working-line'];
+// A curly apostrophe, as the page writes it.
+const ERROR_ANNOUNCED = 'Claude’s response stopped with an error';
 
 const snapshot = (overrides: Partial<PageSnapshot> = {}): PageSnapshot => ({
   markers: OPEN_TURN,
@@ -92,7 +94,7 @@ describe('readSignals: each signal on its own', () => {
     ['the Stop button', ['code-prompt-stop']],
     ['the turn mark', OPEN_TURN],
   ])(
-    'a lingering finished or stopped announcement does not end a turn that %s shows is open',
+    'a lingering finished, stopped or error announcement does not end a turn that %s shows is open',
     (_name, markers) => {
       const read = readSignals(
         snapshot({
@@ -100,6 +102,7 @@ describe('readSignals: each signal on its own', () => {
           liveRegionTexts: [
             'Claude finished the response',
             '<step summary> Stopped',
+            ERROR_ANNOUNCED,
             'Claude is responding',
           ],
         }),
@@ -139,17 +142,9 @@ describe('readSignals: each signal on its own', () => {
   });
 
   it('the error announcement ends the turn in an error', () => {
-    const read = readSignals(
-      snapshot({
-        markers: IDLE_PANE,
-        liveRegionTexts: ['Claude’s response stopped with an error'],
-      }),
-    );
-    expect(read).toEqual(signals({ turnFinished: true, turnFailed: true }));
-    expect(classify({ unloaded: false, page: read, session: null })).toEqual({
-      status: 'failed',
-      reason: 'platform',
-    });
+    expect(
+      readSignals(snapshot({ markers: IDLE_PANE, liveRegionTexts: [ERROR_ANNOUNCED] })),
+    ).toEqual(signals({ turnFinished: true, turnFailed: true }));
   });
 
   it('the usage-limit card in the pane is the usage-limit signal', () => {
@@ -158,23 +153,9 @@ describe('readSignals: each signal on its own', () => {
     ).toBe(true);
   });
 
-  it.each<readonly [string, readonly string[]]>([
-    ['the Stop button', ['code-prompt-stop']],
-    ['the turn mark', OPEN_TURN],
-  ])(
-    'a lingering error announcement does not fail a turn that %s shows is open',
-    (_name, markers) => {
-      expect(
-        readSignals(
-          snapshot({ markers, liveRegionTexts: ['Claude’s response stopped with an error'] }),
-        ).turnFailed,
-      ).toBe(false);
-    },
-  );
-
   it.each([
-    "Claude's response stopped with an error",
-    'Claude’s response stopped with an error.',
+    ERROR_ANNOUNCED.replace('’', "'"),
+    `${ERROR_ANNOUNCED}.`,
     'Weekly limit reached · Get more usage to keep working · Resets <date>',
   ])('"%s" is not a failed turn', (text) => {
     expect(readSignals(snapshot({ markers: IDLE_PANE, liveRegionTexts: [text] })).turnFailed).toBe(

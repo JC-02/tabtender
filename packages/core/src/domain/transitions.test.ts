@@ -97,21 +97,18 @@ describe('applyVerdict', () => {
     },
   );
 
-  it('Stopped absorbs Done, so a stopped turn is not relabelled once its Stop signal clears', () => {
-    const before = record('stopped', true);
-    expect(applyVerdict(before, { status: 'done' }, clock.now())).toEqual({
-      outcome: 'absorbed',
-      record: before,
-    });
-  });
-
-  it('Failed absorbs Done, so a failed turn is not relabelled once its error announcement clears', () => {
-    const before = sessionRecord({ status: 'failed', failureReason: 'usage-limit', unread: true });
-    expect(applyVerdict(before, { status: 'done' }, clock.now())).toEqual({
-      outcome: 'absorbed',
-      record: before,
-    });
-  });
+  it.each([
+    ['Stopped', record('stopped', true)],
+    ['Failed', sessionRecord({ status: 'failed', failureReason: 'usage-limit', unread: true })],
+  ])(
+    '%s absorbs Done, so the turn is not relabelled once its Stop or error signal clears',
+    (_name, before) => {
+      expect(applyVerdict(before, { status: 'done' }, clock.now())).toEqual({
+        outcome: 'absorbed',
+        record: before,
+      });
+    },
+  );
 
   it('a move into Starting after the session has started is rejected and keeps the record', () => {
     const before = record('working');
