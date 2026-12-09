@@ -1,0 +1,19 @@
+{
+  "name": "tabtender",
+  "private": true,
+  "description": "Browser extension that shows each AI coding agent session's title and live status in its tab",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}
