@@ -38,6 +38,7 @@ describe('claudeCode adapter', () => {
     ['http://claude.ai/code/cshk_abc', false],
     ['https://example.com/code/cshk_abc', false],
     ['not a url', false],
+    ['/code/cshk_abc', false],
   ])('isSessionPage(%s) is %s', (url, expected) => {
     expect(claudeCode.isSessionPage(url)).toBe(expected);
   });
