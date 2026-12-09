@@ -18,10 +18,10 @@ Air traffic control for cloud coding agents: every session tab says what it is a
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
+| Command        | What it does                                                                      |
+| -------------- | --------------------------------------------------------------------------------- |
 | `pnpm install` | Installs dependencies and turns on the git hooks (`core.hooksPath` = `.githooks`) |
-| `pnpm test` | Runs the tests with coverage; fails below 100% |
+| `pnpm test`    | Runs the tests with coverage; fails below 100%                                    |
 
 ## Working rules
 
@@ -97,14 +97,14 @@ A checklist for the reviewer or self-reviewer. Each ticked item gets a 1–2 sen
 
 ### 5. How the rules are enforced
 
-| Where | What it does | Set up by |
-| --- | --- | --- |
-| `AGENTS.md` (and `CLAUDE.md`, which imports it) | The full rules, read by every agent working in the repo | Step 0 |
-| Environment setup script | Sets the git identity, loads the condensed rules into every session, turns off AI attribution | Now |
-| Git hooks (`.githooks/`) | Refuse commits on `main`, AI trailers in messages, and pushes to `main` or of badly named branches | Step 0 |
-| Claude Code hook (`.claude/settings.json`) | Blocks commit, push and merge on `main`, and opening, merging or closing PRs | Step 0 |
-| `scripts/repo-rules.mjs` | The one place the checks live; both kinds of hook use it, and it is fully unit-tested | Step 0 |
-| GitHub ruleset on `main` | Requires a PR, blocks force pushes and deletion; later also requires CI to pass | You, in GitHub |
+| Where                                           | What it does                                                                                       | Set up by      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- |
+| `AGENTS.md` (and `CLAUDE.md`, which imports it) | The full rules, read by every agent working in the repo                                            | Step 0         |
+| Environment setup script                        | Sets the git identity, loads the condensed rules into every session, turns off AI attribution      | Now            |
+| Git hooks (`.githooks/`)                        | Refuse commits on `main`, AI trailers in messages, and pushes to `main` or of badly named branches | Step 0         |
+| Claude Code hook (`.claude/settings.json`)      | Blocks commit, push and merge on `main`, and opening, merging or closing PRs                       | Step 0         |
+| `scripts/repo-rules.mjs`                        | The one place the checks live; both kinds of hook use it, and it is fully unit-tested              | Step 0         |
+| GitHub ruleset on `main`                        | Requires a PR, blocks force pushes and deletion; later also requires CI to pass                    | You, in GitHub |
 
 ## Engineering principles and check-in checklist
 
