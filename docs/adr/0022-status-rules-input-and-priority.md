@@ -1,7 +1,7 @@
 # 0022. Classify status from neutral signals in a fixed priority order
 
 - **Status:** Accepted
-- **Date:** 2026-12-09
+- **Date:** 2026-12-09 (updated the same day for the usage-limit capture)
 
 ## Context
 
@@ -11,25 +11,28 @@ Step 1 turns what a provider reports into one status (product spec, "Detection r
 
 `classify({ unloaded, page, session })` returns a `Verdict`, checked in this order, first match wins:
 
-| #   | Status             | When                                                                    |
-| --- | ------------------ | ----------------------------------------------------------------------- |
-| 0   | Unknown, unloaded  | the browser unloaded the tab, so its signals are stale                  |
-| 1   | Needs input        | the page shows a needs-input signal, or the session's bucket is blocked |
-| 2   | Working            | Stop button and a working signal                                        |
-| 3   | Stopped            | the turn finished after a Stop request (user click or a cut-off step)   |
-| 4   | Watching           | bucket working, worker idle, no Stop button                             |
-| 5   | Failed             | usage limit reached (reason usage-limit), or bucket failed (platform)   |
-| 6   | Done               | the turn finished                                                       |
-| 7   | Starting           | the session is booting (unconfirmed)                                    |
-| 8   | Unknown, unmatched | nothing matched                                                         |
+| #   | Status             | When                                                                         |
+| --- | ------------------ | ---------------------------------------------------------------------------- |
+| 0   | Unknown, unloaded  | the browser unloaded the tab, so its signals are stale                       |
+| 1   | Needs input        | the page shows a needs-input signal, or the session's bucket is blocked      |
+| 2   | Working            | Stop button and a working signal                                             |
+| 3   | Stopped            | the turn finished after a Stop request (user click or a cut-off step)        |
+| 4   | Failed             | the turn ended in an error: usage-limit with the limit signal, else platform |
+| 5   | Watching           | bucket working, worker idle, no Stop button                                  |
+| 6   | Failed             | usage limit reached (reason usage-limit), or bucket failed (platform)        |
+| 7   | Done               | the turn finished                                                            |
+| 8   | Starting           | the session is booting (unconfirmed)                                         |
+| 9   | Unknown, unmatched | nothing matched                                                              |
 
 - `Verdict` is a union: Failed always carries its reason, Unknown its cause, and no other status carries either. Idle is not a verdict; it comes from the unread policy (0023).
 - `Signals` changes: `agentRunning` splits into `stopButton` and `working`, because the Stop button never decides Working alone; `stopped` becomes `stopRequested`, because Stopped also needs the turn to finish.
 - `SessionData` changes: `workerStatus: string` becomes `workerIdle: boolean | null`, so the core never reads a provider's raw value; `usageLimitReached` is added. `SessionRecord` gains `failureReason`.
 - When the bucket failed and the usage limit is reached, the reason is usage-limit, the more specific one.
 - Stopped ranks above Watching: a Stop click is a page fact, and session data can still say working right after the turn. Done ranks below Watching, because the captured CI wait was a finished turn with a working bucket; whether a plain finished turn also reads that way needs a capture.
+- `Signals` gains `turnFailed` (the turn ended in an error) and `usageLimit` (the provider shows that a usage limit stopped the session), from the usage-limit capture. `usageLimit` is read only with `turnFailed`, so a provider's account-wide limit notice alone never changes a status.
+- A failed turn on the page ranks right after Stopped and above Watching: an announced error is a page fact, like a Stop click, and session data may still say working. A Stop request with an error stays Stopped. The session-data Failed rule stays as a second source below Watching.
 - Starting ranks below Done, so an adapter must not report `turnFinished` for a session that has had no turn. Its signal is unconfirmed (the `init-checklist` marker, seen once, also present after a crash).
-- The usage-limit rule exists, but adapters leave `usageLimitReached` false until a capture shows how a provider reports it (AGENTS.md, "Never guess a state that hasn't been captured").
+- The session-data usage-limit rule exists, but adapters leave `usageLimitReached` false until a capture shows how a provider reports it in session data (AGENTS.md, "Never guess a state that hasn't been captured"). The page signals come from a capture.
 
 ## Alternatives considered
 
@@ -39,4 +42,4 @@ Step 1 turns what a provider reports into one status (product spec, "Detection r
 
 ## Consequences
 
-Each adapter maps its page to six booleans and its session data to the neutral fields; every captured state classifies correctly, and every priority conflict is a table test. Starting and usage limit need captures before any adapter sets them.
+Each adapter maps its page to eight booleans and its session data to the neutral fields; every captured state classifies correctly, and every priority conflict is a table test. Starting and the session-data Failed inputs need captures before any adapter sets them.

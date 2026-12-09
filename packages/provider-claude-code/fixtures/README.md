@@ -16,10 +16,11 @@ with no open turn. `src/fixtures.test.ts` checks every file's shape.
 
 Still to capture (the extension shows Unknown until each exists): a new session's pane after booting and
 before its first prompt (until then an empty pane reads as a finished turn, so such a session shows Done),
-usage limit reached, a real platform
-failure, Starting, Stopped in the session data, a tool-approval prompt, the `watch` and `events` streams,
+a real platform failure
+(`status_bucket: failed`), Starting, Stopped in the session data, a tool-approval prompt, the `watch` and `events` streams,
 and interface languages other than English. See `../AGENTS.md` for how to capture one.
 
-Core status rules that wait on a capture: Failed (both the platform failure and the usage limit) and Starting
-exist in `packages/core` with synthetic tests only (ADR 0022). This adapter leaves their signals unset until
-a fixture here shows them.
+A turn that ends in an error is Failed: with the usage-limit card it is the usage limit (`page/usage-limit.json`,
+captured 2026-12-09), and without it a platform failure. Core rules that still wait on a capture: Failed from
+the session data (`status_bucket: failed` and `usageLimitReached`) and Starting exist in `packages/core` with
+synthetic tests only (ADR 0022). This adapter leaves those inputs unset until a fixture here shows them.
