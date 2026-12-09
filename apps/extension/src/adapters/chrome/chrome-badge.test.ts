@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { type Browser, browser } from 'wxt/browser';
+import { browser } from 'wxt/browser';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ChromeBadge } from './chrome-badge.ts';
 
@@ -22,9 +22,7 @@ describe('ChromeBadge', () => {
   });
 
   it('never sets the badge for every window through a tab without an id', async () => {
-    const query = vi
-      .spyOn(browser.tabs, 'query')
-      .mockResolvedValueOnce([{ windowId: 1 } as Browser.tabs.Tab]);
+    const query = vi.spyOn(browser.tabs, 'query').mockResolvedValueOnce([{ windowId: 1 }] as never);
     const setText = vi.spyOn(browser.action, 'setBadgeText');
     await new ChromeBadge().show(1, { count: 1, status: 'done' });
     expect(query).toHaveBeenCalled();

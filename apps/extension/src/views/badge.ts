@@ -22,12 +22,21 @@ export function badgeLook({ count, status }: Attention): BadgeLook {
   return {
     text: count > MAX_SHOWN ? `${MAX_SHOWN}+` : String(count),
     background,
-    color: luminance(background) > LIGHT_TEXT_BELOW ? DARK_TEXT : LIGHT_TEXT,
+    color: badgeTextColor(background),
   };
 }
 
-/** Above this luminance, near-black text has more contrast than white (the two meet at about 0.18). */
-const LIGHT_TEXT_BELOW = 0.18;
+/** White or near-black text, whichever has the higher contrast on the background. */
+export function badgeTextColor(background: string): string {
+  const light = contrast(background, LIGHT_TEXT);
+  return light >= contrast(background, DARK_TEXT) ? LIGHT_TEXT : DARK_TEXT;
+}
+
+/** WCAG contrast ratio of two #RRGGBB colours. */
+function contrast(a: string, b: string): number {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
 /** WCAG relative luminance of a #RRGGBB colour. */
 function luminance(hex: string): number {

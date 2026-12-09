@@ -61,12 +61,18 @@ export class SessionRegistry {
     return this.#serial(async () => this.#drop(await this.store.get(tabId)));
   }
 
-  /** The tab was moved into another window. */
+  /** A tab, tracked or not, was moved into another window: it takes that window's badge. */
   attached(tabId: number, windowId: number): Promise<void> {
     return this.#serial(async () => {
       const record = await this.store.get(tabId);
-      if (record !== undefined) await this.#put(record, { ...record, windowId });
+      if (record === undefined) return this.attention.recount(windowId);
+      await this.#put(record, { ...record, windowId });
     });
+  }
+
+  /** Sets the window's badge again, in turn with the events, so an older count never lands last. */
+  recount(windowId: number): Promise<void> {
+    return this.#serial(() => this.attention.recount(windowId));
   }
 
   /** Chrome swapped a tab for another (e.g. a prerendered page); the session moves with it. */
@@ -75,6 +81,7 @@ export class SessionRegistry {
       const record = await this.store.get(removedTabId);
       if (record === undefined) return;
       await this.store.remove(removedTabId);
+      await this.tabs.keepLoaded(addedTabId);
       await this.#put(record, { ...record, tabId: addedTabId });
     });
   }
@@ -114,6 +121,7 @@ export class SessionRegistry {
   async #drop(record: SessionRecord | undefined): Promise<void> {
     if (record === undefined) return;
     await this.store.remove(record.tabId);
+    await this.tabs.release(record.tabId);
     await this.attention.recount(record.windowId);
   }
 }

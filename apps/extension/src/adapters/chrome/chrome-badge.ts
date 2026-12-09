@@ -10,14 +10,17 @@ export class ChromeBadge implements Badge {
     const { text, background, color } = badgeLook(attention);
     const tabs = await browser.tabs.query({ windowId });
     await Promise.all(
-      tabs.map(({ id: tabId }) =>
-        Promise.all([
-          browser.action.setBadgeText({ tabId, text }),
-          background === undefined
-            ? undefined
-            : browser.action.setBadgeBackgroundColor({ tabId, color: background }),
-          color === undefined ? undefined : browser.action.setBadgeTextColor({ tabId, color }),
-        ]),
+      // A badge set without a tab id would be the global one, shown in every window.
+      tabs.flatMap(({ id: tabId }) =>
+        tabId === undefined
+          ? []
+          : Promise.all([
+              browser.action.setBadgeText({ tabId, text }),
+              background === undefined
+                ? undefined
+                : browser.action.setBadgeBackgroundColor({ tabId, color: background }),
+              color === undefined ? undefined : browser.action.setBadgeTextColor({ tabId, color }),
+            ]),
       ),
     );
   }

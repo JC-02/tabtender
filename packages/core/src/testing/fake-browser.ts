@@ -53,6 +53,10 @@ export class FakeTabControl implements TabControl {
   async keepLoaded(tabId: number): Promise<void> {
     this.kept.add(tabId);
   }
+
+  async release(tabId: number): Promise<void> {
+    this.kept.delete(tabId);
+  }
 }
 
 export class FakeTabPresenter implements TabPresenter {

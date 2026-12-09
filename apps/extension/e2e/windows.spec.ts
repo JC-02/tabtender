@@ -96,7 +96,10 @@ test('an unloaded lit tab keeps its count until it is seen', async ({ context, w
   await expect.poll(() => badge(worker, one.windowId)).toBe('1');
 });
 
-test('leaving the sessions for another site drops the tab', async ({ context, worker }) => {
+test('leaving the sessions for another site drops the tab and lets Chrome unload it again', async ({
+  context,
+  worker,
+}) => {
   await context.route('https://example.com/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<title>Elsewhere</title>' }),
   );
@@ -106,4 +109,5 @@ test('leaving the sessions for another site drops the tab', async ({ context, wo
 
   await one.tab.goto('https://example.com/');
   await expect.poll(() => badge(worker, one.windowId)).toBe('');
+  await expect.poll(async () => (await tabInfo(worker, one.tabId)).autoDiscardable).toBe(true);
 });

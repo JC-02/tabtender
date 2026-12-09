@@ -1,6 +1,6 @@
 # 0027. Declare the in-tab scripts in the manifest until the settings screen exists
 
-- **Status:** Accepted
+- **Status:** Accepted, extended by 0030
 - **Date:** 2026-12-09
 
 ## Context
