@@ -1,28 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SessionRecord } from '../domain/session.ts';
 import {
   FakeBadge,
   FakeClock,
   FakeTabPresenter,
   InMemoryMessageBus,
   InMemorySessionStore,
+  sessionRecord,
 } from './fake-browser.ts';
 
-const record = (tabId: number, windowId: number): SessionRecord => ({
-  tabId,
-  windowId,
-  provider: 'claude-code',
-  sessionId: `session_${tabId}`,
-  title: `Session ${tabId}`,
-  repo: null,
-  branch: null,
-  environment: null,
-  status: 'working',
-  unknownCause: null,
-  unread: false,
-  statusLine: null,
-  updatedAt: 0,
-});
+const record = (tabId: number, windowId: number) => sessionRecord({ tabId, windowId });
 
 describe('FakeClock', () => {
   it('starts where told, can be set and advanced', () => {
@@ -108,5 +94,44 @@ describe('InMemoryMessageBus', () => {
       { type: 'ping', n: 1 },
       { type: 'ping', n: 2 },
     ]);
+  });
+});
+
+describe('sessionRecord', () => {
+  it('builds a plain Working record by default', () => {
+    expect(sessionRecord()).toEqual({
+      tabId: 1,
+      windowId: 1,
+      provider: 'claude-code',
+      sessionId: 'session_1',
+      title: '<title>',
+      repo: null,
+      branch: null,
+      environment: null,
+      status: 'working',
+      unknownCause: null,
+      failureReason: null,
+      statusBeforeUnknown: null,
+      unread: false,
+      statusLine: null,
+      updatedAt: 0,
+    });
+  });
+
+  it('gives Failed and Unknown their default detail', () => {
+    expect(sessionRecord({ status: 'failed' })).toMatchObject({
+      failureReason: 'platform',
+      unknownCause: null,
+    });
+    expect(sessionRecord({ status: 'unknown' })).toMatchObject({
+      failureReason: null,
+      unknownCause: 'unmatched',
+    });
+  });
+
+  it('takes overrides, detail included', () => {
+    expect(
+      sessionRecord({ status: 'unknown', unknownCause: 'unloaded', tabId: 7, unread: true }),
+    ).toMatchObject({ status: 'unknown', unknownCause: 'unloaded', tabId: 7, unread: true });
   });
 });

@@ -1,4 +1,4 @@
-import type { Status, UnknownCause } from './status.ts';
+import type { FailureReason, Status, UnknownCause } from './status.ts';
 
 /** Identifies a provider adapter, e.g. 'claude-code'. Open-ended: providers are added, not edited in. */
 export type ProviderId = string;
@@ -22,7 +22,10 @@ export interface SessionData {
   readonly branch: string | null;
   readonly environmentId: string | null;
   readonly bucket: PlatformBucket | null;
-  readonly workerStatus: string | null;
+  /** The worker is idle; null when the data doesn't say. */
+  readonly workerIdle: boolean | null;
+  /** The account's usage limit is reached. Adapters leave this false until a capture shows it. */
+  readonly usageLimitReached: boolean;
   readonly unread: boolean;
   readonly statusLine: string | null;
 }
@@ -39,6 +42,9 @@ export interface SessionRecord {
   readonly environment: string | null;
   readonly status: Status;
   readonly unknownCause: UnknownCause | null;
+  readonly failureReason: FailureReason | null;
+  /** While Unknown: the status before it, so a brief Unknown doesn't relight a tab the user has seen. */
+  readonly statusBeforeUnknown: Status | null;
   readonly unread: boolean;
   readonly statusLine: string | null;
   /** Milliseconds since the epoch, from the Clock port. */

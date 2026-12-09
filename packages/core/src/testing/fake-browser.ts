@@ -68,3 +68,26 @@ export class InMemoryMessageBus<M> implements MessageBus<M> {
     return () => this.handlers.delete(handler);
   }
 }
+
+/** A session record for tests: Working by default; Failed and Unknown get a default detail. */
+export function sessionRecord(overrides: Partial<SessionRecord> = {}): SessionRecord {
+  const status = overrides.status ?? 'working';
+  return {
+    tabId: 1,
+    windowId: 1,
+    provider: 'claude-code',
+    sessionId: 'session_1',
+    title: '<title>',
+    repo: null,
+    branch: null,
+    environment: null,
+    status,
+    unknownCause: status === 'unknown' ? 'unmatched' : null,
+    failureReason: status === 'failed' ? 'platform' : null,
+    statusBeforeUnknown: null,
+    unread: false,
+    statusLine: null,
+    updatedAt: 0,
+    ...overrides,
+  };
+}
