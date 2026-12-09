@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { sessionRecord } from '../testing/fake-browser.ts';
-import { ATTENTION_ORDER, attentionOf, isLit } from './attention.ts';
+import { attentionOf, litStatus } from './attention.ts';
 import type { SessionRecord } from './session.ts';
 import { STATUSES, type Status } from './status.ts';
 import { applyVerdict } from './transitions.ts';
-import { lightsUp } from './unread.ts';
+import { LIT_STATUSES, lightsUp } from './unread.ts';
 
 const lit = (status: Status, overrides: Partial<SessionRecord> = {}) =>
   sessionRecord({ status, unread: true, ...overrides });
 
-describe('isLit', () => {
+describe('litStatus', () => {
   it.each(STATUSES.filter((status) => status !== 'unknown'))(
-    'an unread %s is lit only if the status lights up',
+    'an unread %s counts as itself only if the status lights up',
     (status) => {
-      expect(isLit(lit(status))).toBe(lightsUp(status));
+      expect(litStatus(lit(status))).toBe(lightsUp(status) ? status : null);
     },
   );
 
   it('a viewed record is never lit', () => {
-    expect(isLit(sessionRecord({ status: 'done', unread: false }))).toBe(false);
+    expect(litStatus(sessionRecord({ status: 'done', unread: false }))).toBeNull();
   });
 
   it('a discarded lit tab still counts as the status it had', () => {
@@ -28,19 +28,18 @@ describe('isLit', () => {
       statusBeforeUnknown: 'done',
       unread: true,
     });
-    expect(isLit(discarded)).toBe(true);
+    expect(litStatus(discarded)).toBe('done');
   });
 
   it('an Unknown that interrupted nothing, or a status that does not light, is not lit', () => {
-    expect(isLit(lit('unknown'))).toBe(false);
-    expect(isLit(lit('unknown', { statusBeforeUnknown: 'working' }))).toBe(false);
+    expect(litStatus(lit('unknown'))).toBeNull();
+    expect(litStatus(lit('unknown', { statusBeforeUnknown: 'working' }))).toBeNull();
   });
 });
 
 describe('attentionOf', () => {
-  it('lists the lit statuses in priority order: needs input, failed, stopped, done', () => {
-    expect(ATTENTION_ORDER).toEqual(['needs-input', 'failed', 'stopped', 'done']);
-    expect(STATUSES.filter(lightsUp).sort()).toEqual([...ATTENTION_ORDER].sort());
+  it('ranks the lit statuses: needs input, failed, stopped, done', () => {
+    expect(LIT_STATUSES).toEqual(['needs-input', 'failed', 'stopped', 'done']);
   });
 
   it('is empty with no lit tabs', () => {

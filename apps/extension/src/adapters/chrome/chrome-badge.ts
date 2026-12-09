@@ -7,21 +7,19 @@ import { badgeLook } from '../../views/badge.ts';
 
 export class ChromeBadge implements Badge {
   async show(windowId: number, attention: Attention): Promise<void> {
-    const { text, background, color } = badgeLook(attention);
-    const tabs = await browser.tabs.query({ windowId });
+    const look = badgeLook(attention);
+    // A badge set without a tab id would be the global one, shown in every window.
+    const tabIds = (await browser.tabs.query({ windowId })).flatMap(({ id }) => id ?? []);
     await Promise.all(
-      // A badge set without a tab id would be the global one, shown in every window.
-      tabs.flatMap(({ id: tabId }) =>
-        tabId === undefined
-          ? []
-          : Promise.all([
-              browser.action.setBadgeText({ tabId, text }),
-              background === undefined
-                ? undefined
-                : browser.action.setBadgeBackgroundColor({ tabId, color: background }),
-              color === undefined ? undefined : browser.action.setBadgeTextColor({ tabId, color }),
-            ]),
-      ),
+      tabIds.flatMap((tabId) => [
+        browser.action.setBadgeText({ tabId, text: look.text }),
+        ...('background' in look
+          ? [
+              browser.action.setBadgeBackgroundColor({ tabId, color: look.background }),
+              browser.action.setBadgeTextColor({ tabId, color: look.color }),
+            ]
+          : []),
+      ]),
     );
   }
 }

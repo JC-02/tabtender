@@ -9,10 +9,6 @@ describe('lightsUp', () => {
   it('lights up Needs input, Done, Stopped and Failed, and nothing else', () => {
     expect(STATUSES.filter(lightsUp)).toEqual(['needs-input', 'done', 'stopped', 'failed']);
   });
-
-  it('lights nothing for no status', () => {
-    expect(lightsUp(null)).toBe(false);
-  });
 });
 
 describe('viewTab', () => {

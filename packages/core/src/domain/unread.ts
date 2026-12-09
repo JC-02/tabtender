@@ -4,15 +4,19 @@
 import type { SessionRecord } from './session.ts';
 import type { Status } from './status.ts';
 
-const LIGHTING: ReadonlySet<Status | null> = new Set<Status | null>([
+/** The statuses that light up, most urgent first: the toolbar badge's order (docs/adr/0030). */
+export const LIT_STATUSES = [
   'needs-input',
-  'done',
-  'stopped',
   'failed',
-]);
+  'stopped',
+  'done',
+] as const satisfies readonly Status[];
 
-/** Whether a status lights its tab when entered; no status lights nothing. */
-export function lightsUp(status: Status | null): boolean {
+export type LitStatus = (typeof LIT_STATUSES)[number];
+
+const LIGHTING: ReadonlySet<Status> = new Set<Status>(LIT_STATUSES);
+
+export function lightsUp(status: Status): boolean {
   return LIGHTING.has(status);
 }
 

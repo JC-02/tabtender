@@ -5,10 +5,10 @@
 import {
   applyVerdict,
   type Clock,
+  litStatus,
   type ProviderAdapter,
   type SessionRecord,
   type SessionStore,
-  shownStatus,
   type TabControl,
   type TabPresentation,
 } from '@tabtender/core';
@@ -26,6 +26,7 @@ export interface ReportingTab {
 export class SessionRegistry {
   /** Events are handled one at a time, so each sees the store as the one before left it. */
   #queue: Promise<unknown> = Promise.resolve();
+  readonly #recounts = new Map<number, Promise<void>>();
 
   constructor(
     private readonly providers: readonly Provider[],
@@ -42,17 +43,28 @@ export class SessionRegistry {
       const provider = this.providers.find((candidate) => candidate.isSessionPage(tab.url));
       if (shown === null || provider === undefined) return this.#drop(previous);
       if (previous === undefined) await this.tabs.keepLoaded(tab.tabId);
-      const unknown = shown.status === 'unknown';
-      await this.#put(previous, {
-        ...(previous ?? blank(tab.tabId, provider.id)),
+      const now = this.clock.now();
+      const base: SessionRecord = previous ?? {
+        ...UNSEEN,
+        tabId: tab.tabId,
         windowId: tab.windowId,
         provider: provider.id,
         title: shown.title,
-        status: shown.status,
+        updatedAt: now,
+      };
+      // The tab has already applied its own verdict; Unknown goes through the transition table here
+      // too, so the record remembers what it interrupted (docs/adr/0023).
+      const next =
+        shown.status === 'unknown'
+          ? applyVerdict(base, UNMATCHED, now).record
+          : { ...base, status: shown.status, unknownCause: null, statusBeforeUnknown: null };
+      await this.#put(previous, {
+        ...next,
+        windowId: tab.windowId,
+        provider: provider.id,
+        title: shown.title,
         unread: shown.lit,
-        unknownCause: unknown ? 'unmatched' : null,
-        statusBeforeUnknown: unknown && previous !== undefined ? shownStatus(previous) : null,
-        updatedAt: this.clock.now(),
+        updatedAt: now,
       });
     });
   }
@@ -70,9 +82,19 @@ export class SessionRegistry {
     });
   }
 
-  /** Sets the window's badge again, in turn with the events, so an older count never lands last. */
+  /**
+   * Sets the window's badge again, in turn with the events, so an older count never lands last. A
+   * recount still waiting its turn covers later requests for the same window.
+   */
   recount(windowId: number): Promise<void> {
-    return this.#serial(() => this.attention.recount(windowId));
+    const waiting = this.#recounts.get(windowId);
+    if (waiting !== undefined) return waiting;
+    const run = this.#serial(() => {
+      this.#recounts.delete(windowId);
+      return this.attention.recount(windowId);
+    });
+    this.#recounts.set(windowId, run);
+    return run;
   }
 
   /** Chrome swapped a tab for another (e.g. a prerendered page); the session moves with it. */
@@ -82,7 +104,9 @@ export class SessionRegistry {
       if (record === undefined) return;
       await this.store.remove(removedTabId);
       await this.tabs.keepLoaded(addedTabId);
-      await this.#put(record, { ...record, tabId: addedTabId });
+      await this.store.put({ ...record, tabId: addedTabId });
+      // The swapped-in tab has no badge of its own yet.
+      await this.attention.recount(record.windowId);
     });
   }
 
@@ -110,12 +134,13 @@ export class SessionRegistry {
     return run;
   }
 
+  /** Stores the record, and recounts the windows whose badge it can change. */
   async #put(previous: SessionRecord | undefined, record: SessionRecord): Promise<void> {
     await this.store.put(record);
+    const moved = previous !== undefined && previous.windowId !== record.windowId;
+    if (!moved && lit(previous) === litStatus(record)) return;
     await this.attention.recount(record.windowId);
-    if (previous !== undefined && previous.windowId !== record.windowId) {
-      await this.attention.recount(previous.windowId);
-    }
+    if (moved) await this.attention.recount(previous.windowId);
   }
 
   async #drop(record: SessionRecord | undefined): Promise<void> {
@@ -126,22 +151,21 @@ export class SessionRegistry {
   }
 }
 
-function blank(tabId: number, provider: string): SessionRecord {
-  return {
-    tabId,
-    windowId: 0,
-    provider,
-    sessionId: null,
-    title: '',
-    repo: null,
-    branch: null,
-    environment: null,
-    status: 'unknown',
-    unknownCause: null,
-    failureReason: null,
-    statusBeforeUnknown: null,
-    unread: false,
-    statusLine: null,
-    updatedAt: 0,
-  };
-}
+const lit = (record: SessionRecord | undefined) =>
+  record === undefined ? null : litStatus(record);
+
+const UNMATCHED = { status: 'unknown', cause: 'unmatched' } as const;
+
+/** A new record's fields that a report doesn't carry. */
+const UNSEEN = {
+  sessionId: null,
+  repo: null,
+  branch: null,
+  environment: null,
+  status: 'unknown',
+  unknownCause: null,
+  failureReason: null,
+  statusBeforeUnknown: null,
+  unread: false,
+  statusLine: null,
+} as const;

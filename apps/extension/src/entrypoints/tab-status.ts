@@ -1,7 +1,6 @@
 // Humble entry point, in the extension's isolated world: wires the pane watcher, the hook's messages and
 // tab visibility into the status tracker, which drives the tab's title and icon and reports them to the
-// background. Covered by the browser
-// tests (AGENTS.md, "Coverage policy"); budgets in ./AGENTS.md.
+// background. Covered by the browser tests (AGENTS.md, "Coverage policy"); budgets in ./AGENTS.md.
 import { claudeCode } from '@tabtender/provider-claude-code';
 import type { Browser } from 'wxt/browser';
 import { ReportingPresenter } from '../adapters/chrome/reporting-presenter.ts';

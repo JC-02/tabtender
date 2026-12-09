@@ -1,6 +1,6 @@
-import { ATTENTION_ORDER } from '@tabtender/core';
+import { LIT_STATUSES } from '@tabtender/core';
 import { describe, expect, it } from 'vitest';
-import { badgeLook, badgeTextColor } from './badge.ts';
+import { badgeLook } from './badge.ts';
 
 // WCAG relative luminance and contrast, worked out here independently of the code under test.
 const luminance = (hex: string) => {
@@ -31,15 +31,10 @@ describe('badgeLook', () => {
     expect(badgeLook({ count: 1, status: 'done' })).toMatchObject({ background: '#16A34A' });
   });
 
-  it.each(ATTENTION_ORDER)('the %s count is readable: text contrast at least 4.5:1', (status) => {
+  it.each(LIT_STATUSES)('the %s count is readable: text contrast at least 4.5:1', (status) => {
     const look = badgeLook({ count: 2, status });
-    expect(contrast(look.background as string, look.color as string)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('picks whichever text colour has the higher contrast, also near the crossover', () => {
-    // Luminance about 0.185, just under the crossover (about 0.194), where white still reads better.
-    expect(badgeTextColor('#777777')).toBe('#FFFFFF');
-    expect(badgeTextColor('#808080')).toBe('#111318');
+    if (!('background' in look)) throw new Error(`no colours for ${status}`);
+    expect(contrast(look.background, look.color)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('caps a large count so it fits the badge', () => {

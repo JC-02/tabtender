@@ -1,36 +1,26 @@
 // What a window's badge shows (docs/adr/0030): how many tabs need the user, and the most urgent status.
 
 import type { SessionRecord } from './session.ts';
-import type { Status } from './status.ts';
-import { lightsUp } from './unread.ts';
-
-/** The lit statuses, most urgent first: blocked on you, then broken, interrupted, finished. */
-export const ATTENTION_ORDER = [
-  'needs-input',
-  'failed',
-  'stopped',
-  'done',
-] as const satisfies readonly Status[];
-
-export type AttentionStatus = (typeof ATTENTION_ORDER)[number];
+import { LIT_STATUSES, type LitStatus } from './unread.ts';
 
 export interface Attention {
   readonly count: number;
   /** The most urgent lit status, or null when nothing is lit. */
-  readonly status: AttentionStatus | null;
+  readonly status: LitStatus | null;
 }
 
-/** The status a record counts as: a discarded tab counts as what it showed before it went Unknown. */
-export function shownStatus(record: SessionRecord): Status | null {
-  return record.status === 'unknown' ? record.statusBeforeUnknown : record.status;
-}
-
-export function isLit(record: SessionRecord): boolean {
-  return record.unread && lightsUp(shownStatus(record));
+/**
+ * The lit status a record counts as on the badge, or null when it isn't lit. A discarded tab counts as
+ * what it showed before it went Unknown.
+ */
+export function litStatus(record: SessionRecord): LitStatus | null {
+  if (!record.unread) return null;
+  const shown = record.status === 'unknown' ? record.statusBeforeUnknown : record.status;
+  return LIT_STATUSES.find((status) => status === shown) ?? null;
 }
 
 export function attentionOf(records: readonly SessionRecord[]): Attention {
-  const lit = records.filter(isLit).map(shownStatus);
-  const status = ATTENTION_ORDER.find((candidate) => lit.includes(candidate)) ?? null;
+  const lit = records.map(litStatus).filter((status) => status !== null);
+  const status = LIT_STATUSES.find((candidate) => lit.includes(candidate)) ?? null;
   return { count: lit.length, status };
 }

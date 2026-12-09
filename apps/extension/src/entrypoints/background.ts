@@ -46,9 +46,6 @@ export default defineBackground(() => {
     // Chrome may clear a tab's own badge when it loads a page: set it again.
     if (change.status === 'complete') run(registry.recount(tab.windowId));
   });
-  // A new tab, or the window coming to the front, gets its window's badge.
+  // A new tab gets its window's badge.
   browser.tabs.onCreated.addListener((tab) => run(registry.recount(tab.windowId)));
-  browser.windows.onFocusChanged.addListener((windowId) => {
-    if (windowId !== browser.windows.WINDOW_ID_NONE) run(registry.recount(windowId));
-  });
 });

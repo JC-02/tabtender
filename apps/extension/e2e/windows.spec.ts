@@ -1,5 +1,6 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { PAGE_TITLE, serveMockSession, showState, snapshot } from './mock-session';
+import { PAGE_TITLE, serveMockSession, showState, snapshot, viewTab } from './mock-session';
 import {
   badge,
   closeTab,
@@ -12,17 +13,15 @@ import {
 
 test.beforeEach(async ({ context }) => serveMockSession(context));
 
-type Tab = Parameters<typeof showState>[0];
-
 /** A turn runs, then ends in `state`. The first status a tab shows never lights (docs/adr/0028). */
-async function turnEnds(tab: Tab, state = 'finished'): Promise<void> {
+async function turnEnds(tab: Page, state = 'finished'): Promise<void> {
   await showState(tab, snapshot('working'));
   await expect.poll(() => tab.title()).not.toBe(PAGE_TITLE);
   await showState(tab, snapshot(state));
 }
 
 /** A finished turn the user hasn't seen: lit Done. */
-const finish = (tab: Tab) => turnEnds(tab);
+const finish = (tab: Page) => turnEnds(tab);
 
 test("each window's badge counts only its own lit tabs", async ({ context, worker }) => {
   const one = await openSession(context, worker, 'a');
@@ -76,8 +75,7 @@ test('viewing a lit tab lowers the count', async ({ context, worker }) => {
   await finish(one.tab);
   await expect.poll(() => badge(worker, one.windowId)).toBe('1');
 
-  // Playwright never fires visibilitychange itself; fire the event Chrome sends when the tab is shown.
-  await one.tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await viewTab(one.tab);
   await expect.poll(() => badge(worker, one.windowId)).toBe('');
 });
 

@@ -36,12 +36,17 @@ export async function openSession(
   return { tab, ...placed };
 }
 
-/** The count on the toolbar icon while the window is in front; '' when there is none. */
-export function badge(worker: Worker, windowId: number): Promise<string> {
-  return worker.evaluate(async (windowId) => {
-    const [tab] = await chrome.tabs.query({ windowId });
-    return chrome.action.getBadgeText({ tabId: tab?.id });
+/**
+ * The count on the toolbar icon in that window, whichever tab is in front; '' when there is none. Every
+ * tab of the window must show the same count, including tabs opened, loaded or moved in later.
+ */
+export async function badge(worker: Worker, windowId: number): Promise<string> {
+  const texts = await worker.evaluate(async (windowId) => {
+    const tabs = await chrome.tabs.query({ windowId });
+    return Promise.all(tabs.map((tab) => chrome.action.getBadgeText({ tabId: tab.id })));
   }, windowId);
+  const shown = new Set(texts);
+  return shown.size === 1 ? (texts[0] as string) : `tabs disagree: ${texts.join(', ')}`;
 }
 
 export function moveTab(worker: Worker, tabId: number, windowId: number): Promise<unknown> {

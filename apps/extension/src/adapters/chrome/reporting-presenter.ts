@@ -5,7 +5,7 @@
 import type { TabPresentation, TabPresenter } from '@tabtender/core';
 import { type TabMessage, tabMessage } from '../../messages.ts';
 
-export type SendMessage = (message: TabMessage) => Promise<unknown>;
+type SendMessage = (message: TabMessage) => Promise<unknown>;
 
 export class ReportingPresenter implements TabPresenter {
   constructor(

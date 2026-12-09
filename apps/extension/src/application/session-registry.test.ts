@@ -157,10 +157,12 @@ describe('SessionRegistry: tab events', () => {
     expect(count(2)).toBe(1);
   });
 
-  it('follows a tab that Chrome replaced with another, and keeps the new one loaded', async () => {
-    const { registry, tab, record, count, tabs } = setup();
+  it('follows a tab that Chrome replaced with another, keeps it loaded and gives it the badge', async () => {
+    const { registry, tab, record, count, tabs, badge } = setup();
     await registry.report(tab(1), done);
+    const show = vi.spyOn(badge, 'show');
     await registry.replaced(7, 1);
+    expect(show).toHaveBeenCalledExactlyOnceWith(1, { count: 1, status: 'done' });
     expect(tabs.kept).toEqual(new Set([1, 7]));
     expect(await record(1)).toBeUndefined();
     expect(await record(7)).toMatchObject({ tabId: 7, status: 'done', unread: true });
@@ -212,13 +214,29 @@ describe('SessionRegistry: tab events', () => {
 
   it('keeps handling events after one fails', async () => {
     const { registry, tab, record, store } = setup();
-    const put = store.put.bind(store);
-    store.put = async () => {
-      throw new Error('storage full');
-    };
+    vi.spyOn(store, 'put').mockRejectedValueOnce(new Error('storage full'));
     await expect(registry.report(tab(1), done)).rejects.toThrow('storage full');
-    store.put = put;
     await registry.report(tab(1), done);
     expect(await record(1)).toBeDefined();
+  });
+
+  it('recounts only when the change can move the badge', async () => {
+    const { registry, tab, badge } = setup();
+    await registry.report(tab(1), done);
+    const show = vi.spyOn(badge, 'show');
+    await registry.report(tab(1), { ...done, title: 'Renamed' });
+    await registry.discarded(1);
+    expect(show).not.toHaveBeenCalled();
+    await registry.report(tab(1), { ...done, status: 'idle', lit: false });
+    expect(show).toHaveBeenCalledOnce();
+  });
+
+  it('merges recounts of a window that are waiting their turn', async () => {
+    const { registry, badge } = setup();
+    const show = vi.spyOn(badge, 'show');
+    await Promise.all([registry.recount(1), registry.recount(1), registry.recount(2)]);
+    expect(show).toHaveBeenCalledTimes(2);
+    await registry.recount(1);
+    expect(show).toHaveBeenCalledTimes(3);
   });
 });

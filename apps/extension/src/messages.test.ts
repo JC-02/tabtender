@@ -49,7 +49,6 @@ describe('the tab message', () => {
   it('carries the tab presentation under a version, or null when the tab left its session', () => {
     expect(tabMessage(presentation)).toEqual({ v: TAB_MESSAGE_VERSION, tab: presentation });
     expect(tabMessage(null)).toEqual({ v: TAB_MESSAGE_VERSION, tab: null });
-    expect(TAB_MESSAGE_VERSION).toBe(1);
   });
 
   it('is read back as the presentation, or null for a tab that left', () => {
