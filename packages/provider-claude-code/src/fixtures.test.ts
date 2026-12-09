@@ -29,6 +29,7 @@ describe('page snapshot fixtures', () => {
       'needs-input-plan.json',
       'needs-input-question.json',
       'stopped-by-user.json',
+      'usage-limit.json',
       'worker-crash.json',
       'working.json',
     ]);

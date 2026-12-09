@@ -147,6 +147,8 @@ describe('signals', () => {
       turnFinished: false,
       stopRequested: false,
       starting: false,
+      turnFailed: false,
+      usageLimit: false,
     });
   });
 

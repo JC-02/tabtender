@@ -29,6 +29,7 @@ describe('readSignals: the spike captures', () => {
     ['needs-input-plan.json', signals({ needsInput: true })],
     ['stopped-by-user.json', signals({ turnFinished: true, stopRequested: true })],
     ['worker-crash.json', signals({ turnFinished: true, stopRequested: true })],
+    ['usage-limit.json', signals({ turnFinished: true, turnFailed: true, usageLimit: true })],
   ])('page/%s', (name, expected) => {
     const { snapshot: captured, expected: status } = pageFixture(name);
     const read = readSignals(captured);
@@ -135,6 +136,62 @@ describe('readSignals: each signal on its own', () => {
     'Working on it',
   ])('"%s" is not a status announcement', (text) => {
     expect(readSignals(snapshot({ liveRegionTexts: [text] }))).toEqual(signals());
+  });
+
+  it('the error announcement ends the turn in an error', () => {
+    const read = readSignals(
+      snapshot({
+        markers: IDLE_PANE,
+        liveRegionTexts: ['Claude’s response stopped with an error'],
+      }),
+    );
+    expect(read).toEqual(signals({ turnFinished: true, turnFailed: true }));
+    expect(classify({ unloaded: false, page: read, session: null })).toEqual({
+      status: 'failed',
+      reason: 'platform',
+    });
+  });
+
+  it('the usage-limit card in the pane is the usage-limit signal', () => {
+    expect(
+      readSignals(snapshot({ markers: [...IDLE_PANE, 'usage-limit-card-gauge'] })).usageLimit,
+    ).toBe(true);
+  });
+
+  it.each<readonly [string, readonly string[]]>([
+    ['the Stop button', ['code-prompt-stop']],
+    ['the turn mark', OPEN_TURN],
+  ])(
+    'a lingering error announcement does not fail a turn that %s shows is open',
+    (_name, markers) => {
+      expect(
+        readSignals(
+          snapshot({ markers, liveRegionTexts: ['Claude’s response stopped with an error'] }),
+        ).turnFailed,
+      ).toBe(false);
+    },
+  );
+
+  it.each([
+    "Claude's response stopped with an error",
+    'Claude’s response stopped with an error.',
+    'Weekly limit reached · Get more usage to keep working · Resets <date>',
+  ])('"%s" is not a failed turn', (text) => {
+    expect(readSignals(snapshot({ markers: IDLE_PANE, liveRegionTexts: [text] })).turnFailed).toBe(
+      false,
+    );
+  });
+
+  it('a finished tab showing only the account-wide limit banner stays Done', () => {
+    const read = readSignals(
+      snapshot({
+        markers: IDLE_PANE,
+        liveRegionTexts: ['Weekly limit reached · Get more usage to keep working · Resets <date>'],
+        labels: ['Weekly limit reached'],
+      }),
+    );
+    expect(read).toEqual(signals({ turnFinished: true }));
+    expect(classify({ unloaded: false, page: read, session: null }).status).toBe('done');
   });
 
   it('never reports Starting until a new session is captured, even with the boot checklist', () => {

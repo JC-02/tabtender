@@ -9,7 +9,7 @@ describe('claudeCode adapter', () => {
     expect(claudeCode.accentColor).toBe('#D97757');
   });
 
-  it('watches only the session pane, for the four markers the rules read and the Stop control', () => {
+  it('watches only the session pane, for the five markers the rules read and the Stop control', () => {
     expect(claudeCode.scope).toEqual({
       matches: 'https://claude.ai/code*',
       paneSelector: '[data-testid="primary-pane"]',
@@ -24,6 +24,7 @@ describe('claudeCode adapter', () => {
           selector: '[data-testid="response-status-announcer"]',
         },
         { name: 'init-checklist', selector: '[data-testid="init-checklist"]' },
+        { name: 'usage-limit-card-gauge', selector: '[data-testid="usage-limit-card-gauge"]' },
       ],
       stopSelector: '[data-testid="code-prompt-stop"]',
     });
