@@ -9,12 +9,13 @@ Decision 0006 chose a typed transition table. A new verdict can repeat the curre
 
 ## Decision
 
-- `TRANSITIONS` lists every pair of current status (9) and verdict status (8) as one of `change`, `same`, `absorbed` or `rejected`, laid out one row per current status.
+- `TRANSITIONS` (not exported from the package, so callers can't change the policy) lists every pair of current status (9) and verdict status (8) as one of `change`, `same`, `absorbed` or `rejected`, laid out one row per current status.
 - `same`: the status holds; a new Failed reason or Unknown cause is taken without lighting up again.
-- `absorbed`: Idle stays Idle on Done or Stopped, so a viewed tab does not light up again.
+- `absorbed`: Idle stays Idle on Done or Stopped, so a viewed tab does not light up again; Stopped stays Stopped on Done, so a stopped turn is not relabelled once its Stop signal clears.
 - `rejected`: a move into Starting from anything but Unknown. A session boots once; the only later boot captured, a worker restart, is really a Stopped turn. The record keeps its status, which is safe because Starting never lights up.
 - `applyVerdict(record, verdict, now)` returns `{ outcome, record }` with outcome `changed`, `same`, `absorbed` or `rejected`; the record is returned untouched for anything but `changed`.
-- Unread: entering Needs input, Done, Stopped or Failed sets `unread`; entering any other status clears it, since those have no lit icon. `viewTab(record, now)` clears `unread` and turns Done or Stopped into Idle.
+- Unknown is treated as a pause: entering it keeps `unread` and records `statusBeforeUnknown`, and the next verdict is judged from that status. A viewed tab that was briefly unloaded or unmatched comes back Idle, not lit.
+- Unread: entering Needs input, Done, Stopped or Failed sets `unread`; entering Starting, Working or Watching clears it, since those have no lit icon. `viewTab(record, now)` clears `unread` and turns Done or Stopped into Idle.
 - Domain functions take `now` as a number. The domain may not import ports, so the application layer reads it from the `Clock` port.
 - The platform's own `unread` flag is not used yet; how it combines with viewing is decided in step 4, where it is first available.
 

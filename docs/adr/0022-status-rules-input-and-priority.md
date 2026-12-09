@@ -16,8 +16,8 @@ Step 1 turns what a provider reports into one status (product spec, "Detection r
 | 0   | Unknown, unloaded  | the browser unloaded the tab, so its signals are stale                  |
 | 1   | Needs input        | the page shows a needs-input signal, or the session's bucket is blocked |
 | 2   | Working            | Stop button and a working signal                                        |
-| 3   | Watching           | bucket working, worker idle, no Stop button                             |
-| 4   | Stopped            | the turn finished after a Stop request (user click or a cut-off step)   |
+| 3   | Stopped            | the turn finished after a Stop request (user click or a cut-off step)   |
+| 4   | Watching           | bucket working, worker idle, no Stop button                             |
 | 5   | Failed             | usage limit reached (reason usage-limit), or bucket failed (platform)   |
 | 6   | Done               | the turn finished                                                       |
 | 7   | Starting           | the session is booting (unconfirmed)                                    |
@@ -27,6 +27,7 @@ Step 1 turns what a provider reports into one status (product spec, "Detection r
 - `Signals` changes: `agentRunning` splits into `stopButton` and `working`, because the Stop button never decides Working alone; `stopped` becomes `stopRequested`, because Stopped also needs the turn to finish.
 - `SessionData` changes: `workerStatus: string` becomes `workerIdle: boolean | null`, so the core never reads a provider's raw value; `usageLimitReached` is added. `SessionRecord` gains `failureReason`.
 - When the bucket failed and the usage limit is reached, the reason is usage-limit, the more specific one.
+- Stopped ranks above Watching: a Stop click is a page fact, and session data can still say working right after the turn. Done ranks below Watching, because the captured CI wait was a finished turn with a working bucket; whether a plain finished turn also reads that way needs a capture.
 - Starting ranks below Done, so an adapter must not report `turnFinished` for a session that has had no turn. Its signal is unconfirmed (the `init-checklist` marker, seen once, also present after a crash).
 - The usage-limit rule exists, but adapters leave `usageLimitReached` false until a capture shows how a provider reports it (AGENTS.md, "Never guess a state that hasn't been captured").
 

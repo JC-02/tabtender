@@ -29,6 +29,9 @@ built in step 2; the values below come from the spike captures.
   (`packages/core/src/domain/rules.test.ts`); `readSignals` must produce exactly those.
 - Set `turnFinished` only once a turn has ended, never for a session still booting, and leave
   `usageLimitReached` and `starting` unset until a capture confirms how the page shows them (ADR 0022).
+- A second question asked straight after a first one, with no Working phase between, keeps the status
+  Needs input and does not light up again (ADR 0023). If a capture shows that happening, this adapter
+  needs a signal for a new question.
 
 ## Adding another provider
 
