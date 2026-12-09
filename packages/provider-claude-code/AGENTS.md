@@ -24,16 +24,16 @@ that. Every claude.ai string, marker, selector and path it uses lives in `src/pa
 
 How the page signals are read:
 
-| Signal          | From                                                                                          |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| `needsInput`    | "Needs your input" (announced or as a label), "Claude is asking: …" or "Proposing plan"       |
-| `stopButton`    | the `code-prompt-stop` marker                                                                 |
-| `working`       | the "Working" announcement                                                                    |
-| `turnFinished`  | no Stop button or turn mark, and either "Claude finished the response" or no boot checklist   |
-| `stopRequested` | a recorded Stop click, or an announcement ending in " Stopped"                                |
-| `starting`      | always false until a new session is captured booting                                          |
-| `turnFailed`    | no Stop button or turn mark, and "Claude’s response stopped with an error" (curly apostrophe) |
-| `usageLimit`    | the `usage-limit-card-gauge` marker (the limit card in this session's transcript)             |
+| Signal          | From                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `needsInput`    | "Needs your input" (announced or as a label), "Claude is asking: …" or "Proposing plan"     |
+| `stopButton`    | the `code-prompt-stop` marker                                                               |
+| `working`       | the "Working" announcement                                                                  |
+| `turnFinished`  | no Stop button or turn mark, and either "Claude finished the response" or no boot checklist |
+| `stopRequested` | a recorded Stop click, or an announcement ending in " Stopped"                              |
+| `starting`      | always false until a new session is captured booting                                        |
+| `turnFailed`    | "Claude’s response stopped with an error" (curly apostrophe); Failed once the turn finishes |
+| `usageLimit`    | the `usage-limit-card-gauge` marker (the limit card in this session's transcript)           |
 
 The composer's "Weekly limit reached" banner is account-wide, so it shows in every session and is never
 read for a status: a finished tab with only the banner stays Done.

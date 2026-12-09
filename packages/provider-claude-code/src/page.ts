@@ -14,16 +14,15 @@ const testId = (id: string) => `[data-testid="${id}"]`;
 
 // How each marker sits in the DOM. The spike recorded names only: the turn mark looks like a component
 // name rather than a test id, so its selector is unconfirmed until devtools/page-snapshot.js shows which
-// part matches on the real page. Built by a pure call, so a bundle that needs no selectors (the page
-// hook) drops them all.
-const markerSelectors = (): Readonly<Record<MarkerName, string>> => ({
+// part matches on the real page. Functions, not constants: page.ts has no top-level calls, so a bundle
+// that needs only its URL checks (the page hook) drops the selectors.
+export const markerSelectors = (): Readonly<Record<MarkerName, string>> => ({
   [MARKER.stopButton]: testId(MARKER.stopButton),
   [MARKER.turnOpen]: `${testId(MARKER.turnOpen)}, [class*="${MARKER.turnOpen}"]`,
   [MARKER.announcer]: testId(MARKER.announcer),
   [MARKER.bootChecklist]: testId(MARKER.bootChecklist),
   [MARKER.usageLimitCard]: testId(MARKER.usageLimitCard),
 });
-export const MARKER_SELECTOR = /* @__PURE__ */ markerSelectors();
 
 // The session data's worker_status when the worker is idle.
 export const WORKER_IDLE = 'idle';
@@ -55,4 +54,4 @@ export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;
 
 // Unconfirmed: the spike named the pane 'primary-pane' but didn't record its attribute; step 3's
 // real-page check confirms this selector.
-export const PANE_SELECTOR = /* @__PURE__ */ testId('primary-pane');
+export const paneSelector = () => testId('primary-pane');
