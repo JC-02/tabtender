@@ -16,7 +16,7 @@ that. Every claude.ai string, marker, selector and path it uses lives in `src/pa
 | `scope.paneSelector`        | `[data-testid="primary-pane"]`, the session's own pane; unconfirmed until checked live                                     |
 | `scope.markers`             | `code-prompt-stop`, `TurnStatusClayMark`, `response-status-announcer`, `init-checklist`, each with its selector (ADR 0024) |
 | `scope.stopSelector`        | the `code-prompt-stop` marker's selector                                                                                   |
-| `isSessionPage(url)`        | `https://claude.ai/code/cshk_<id>` or `https://claude.ai/code/session_<id>`                                                  |
+| `isSessionPage(url)`        | `https://claude.ai/code/cshk_<id>` or `https://claude.ai/code/session_<id>`                                                |
 | `isSessionDataRequest(url)` | Path `/v1/code/sessions/<id>` on claude.ai, absolute or relative, any query string                                         |
 | `readSignals(snapshot)`     | Page snapshot to the six standard signals, using the English status strings (ADR 0022)                                     |
 | `readSessionData(body)`     | Session data fields to the core's `SessionData`; `worker_status` becomes `workerIdle`                                      |
