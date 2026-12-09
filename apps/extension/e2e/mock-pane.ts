@@ -2,7 +2,29 @@
 // claude.ai: test ids for markers (the turn mark as a class name), live regions and status labels. Used by
 // the unit tests and the browser test's mock session page, so both read the captured states.
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { PageSnapshot } from '@tabtender/core';
+
+// From this file's directory: under happy-dom, import.meta.url is not a file URL.
+const FIXTURES = join(import.meta.dirname, '../../../packages/provider-claude-code/fixtures');
+
+/** A captured fixture file, by path under the provider's fixtures/. */
+export const fixture = (path: string) => JSON.parse(readFileSync(join(FIXTURES, path), 'utf8'));
+
+/** A captured page state, by file name under fixtures/page. */
+export const snapshot = (name: string): PageSnapshot => fixture(`page/${name}.json`).snapshot;
+
+const SVG = 'data:image/svg+xml,';
+
+/** What an icon href shows: the status and light drawn into our SVG, or the page's own href. */
+export function iconLabel(href: string | null): string {
+  if (href === null || !href.startsWith(SVG)) return `page ${href}`;
+  const svg = decodeURIComponent(href.slice(SVG.length));
+  const status = svg.match(/data-status="([^"]+)"/)?.[1];
+  const lit = svg.match(/data-lit="([^"]+)"/)?.[1] === 'true';
+  return `${status}${lit ? ' lit' : ''}`;
+}
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

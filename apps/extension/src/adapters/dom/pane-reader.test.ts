@@ -2,23 +2,16 @@
 /// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { PageSnapshot } from '@tabtender/core';
 import { claudeCode } from '@tabtender/provider-claude-code';
 import { describe, expect, it } from 'vitest';
-import { paneContent, SIDEBAR } from '../../../e2e/mock-pane.ts';
-import { readPane } from './pane-reader.ts';
+import { paneContent, SIDEBAR, snapshot } from '../../../e2e/mock-pane.ts';
+import { LABELS, LIVE_REGIONS, readPane } from './pane-reader.ts';
 
-// Under happy-dom, import.meta.url is not a file URL, so resolve from this file's directory.
-const fixtures = join(
-  import.meta.dirname,
-  '../../../../../packages/provider-claude-code/fixtures/page',
-);
-const captures = readdirSync(fixtures).map((name) => {
-  const { snapshot } = JSON.parse(readFileSync(join(fixtures, name), 'utf8')) as {
-    snapshot: PageSnapshot;
-  };
-  return [name, snapshot] as const;
-});
+const captures = readdirSync(
+  join(import.meta.dirname, '../../../../../packages/provider-claude-code/fixtures/page'),
+)
+  .map((name) => name.replace(/\.json$/, ''))
+  .map((name) => [name, snapshot(name)] as const);
 
 const { scope } = claudeCode;
 const scoped = (names: readonly string[]) =>
@@ -82,5 +75,22 @@ describe('readPane', () => {
 
   it('leaves the Stop click to the caller, who records it', () => {
     expect(readPane(pane(''), scope).stopClicked).toBe(false);
+  });
+});
+
+// Fixtures are captured with the provider's DevTools snippet, so it must read the pane as this reader does.
+describe('the Claude Code capture snippet', () => {
+  const snippet = readFileSync(
+    join(
+      import.meta.dirname,
+      '../../../../../packages/provider-claude-code/devtools/page-snapshot.js',
+    ),
+    'utf8',
+  );
+
+  it('reads live regions and labels with the same selectors, labels by aria-label first', () => {
+    expect(snippet).toContain(`querySelectorAll('${LIVE_REGIONS}')`);
+    expect(snippet).toContain(`querySelectorAll('${LABELS}')`);
+    expect(snippet).toContain("getAttribute('aria-label') || text(element)");
   });
 });

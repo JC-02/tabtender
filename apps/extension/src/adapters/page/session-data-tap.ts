@@ -27,18 +27,8 @@ export function installTap(
     const pending: Promise<Response> = Reflect.apply(found, this, args);
     if (on) {
       try {
-        if (isMatch(urlOf(args[0]))) {
-          pending.then(
-            (response) => {
-              try {
-                read(response);
-              } catch {
-                off();
-              }
-            },
-            () => {},
-          );
-        }
+        // The page's own failure is the page's; only an error of ours switches the tap off.
+        if (isMatch(urlOf(args[0]))) pending.then(read, () => {}).catch(off);
       } catch {
         off();
       }

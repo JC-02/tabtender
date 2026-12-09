@@ -1,16 +1,18 @@
 import { expect, test } from './fixtures';
 import {
+  BOOT_ONLY,
   favicon,
+  HEAD,
   moveInApp,
   PAGE_ICON,
   PAGE_TITLE,
+  SESSION_PATH,
   SESSION_TITLE,
+  SESSION_URL,
   serveMockSession,
   showState,
   snapshot,
 } from './mock-session';
-
-const SESSION_URL = 'https://claude.ai/code/cshk_test';
 
 test.beforeEach(async ({ context }) => serveMockSession(context));
 
@@ -58,25 +60,14 @@ test('a page in no known state keeps its own favicon', async ({ context }) => {
   const tab = await context.newPage();
   await tab.goto(SESSION_URL);
 
-  // The boot checklist alone matches no captured state, so the status is Unknown.
-  await showState(tab, {
-    markers: ['init-checklist'],
-    liveRegionTexts: [],
-    labels: [],
-    stopClicked: false,
-  });
+  await showState(tab, BOOT_ONLY);
   await expect(tab).toHaveTitle(SESSION_TITLE);
   expect(await favicon(tab)).toBe(`page ${PAGE_ICON}`);
 
   // And it gets its icon back after a known state.
   await showState(tab, snapshot('working'));
   await expect.poll(() => favicon(tab)).toBe('working');
-  await showState(tab, {
-    markers: ['init-checklist'],
-    liveRegionTexts: [],
-    labels: [],
-    stopClicked: false,
-  });
+  await showState(tab, BOOT_ONLY);
   await expect.poll(() => favicon(tab)).toBe(`page ${PAGE_ICON}`);
 });
 
@@ -84,7 +75,7 @@ test('a page outside the sessions is left alone', async ({ context }) => {
   await context.route('https://claude.ai/code/settings', (route) =>
     route.fulfill({
       contentType: 'text/html',
-      body: `<title>${PAGE_TITLE}</title><link rel="icon" href="${PAGE_ICON}">`,
+      body: HEAD,
     }),
   );
   const tab = await context.newPage();
@@ -99,7 +90,7 @@ test('a session opened from the session list, and left for it, without a page lo
   const tab = await context.newPage();
   await tab.goto('https://claude.ai/code');
 
-  await moveInApp(tab, '/code/cshk_test', { session: true });
+  await moveInApp(tab, SESSION_PATH, { session: true });
   await showState(tab, snapshot('working'));
   await expect(tab).toHaveTitle(SESSION_TITLE);
   await expect.poll(() => favicon(tab)).toBe('working');

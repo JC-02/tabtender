@@ -6,7 +6,7 @@
 import type { PageSnapshot, WatchScope } from '@tabtender/core';
 import { readPane } from './pane-reader.ts';
 
-export interface PaneEvents {
+interface PaneEvents {
   snapshot(snapshot: PageSnapshot): void;
   stopClicked(): void;
 }
@@ -19,10 +19,8 @@ export function watchPane(document: Document, scope: WatchScope, on: PaneEvents)
 
   const find = () => {
     if (pane?.isConnected) return;
-    const found = document.querySelector(scope.paneSelector);
-    if (found === null && pane === null) return;
     paneObserver.disconnect();
-    pane = found;
+    pane = document.querySelector(scope.paneSelector);
     if (pane === null) return;
     paneObserver.observe(pane, {
       subtree: true,
@@ -47,7 +45,7 @@ export function watchPane(document: Document, scope: WatchScope, on: PaneEvents)
   find();
   return () => {
     documentObserver.disconnect();
-    paneObserver?.disconnect();
+    paneObserver.disconnect();
     document.removeEventListener('click', click, true);
   };
 }

@@ -4,7 +4,7 @@
 
 export const HOOK_SOURCE = 'tabtender:page-hook';
 
-export interface SessionDataMessage {
+interface SessionDataMessage {
   readonly source: typeof HOOK_SOURCE;
   readonly body: unknown;
 }

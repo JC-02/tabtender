@@ -41,16 +41,15 @@ export class DocumentTabPresenter implements TabPresenter {
         attributeFilter: ['href', 'rel'],
       });
     }
-    const wasWorking = this.#shown?.status === 'working';
     this.#shown = presentation;
-    if (presentation.status === 'working' && !wasWorking && !this.reducedMotion()) {
+    if (presentation.status !== 'working') {
+      this.#stopTimer();
+    } else if (this.#timer === null && !this.reducedMotion()) {
       this.#dot = 0;
       this.#timer = this.timers.setInterval(() => {
         this.#dot = (this.#dot + 1) % 3;
         this.#apply();
       }, STEP_MS);
-    } else if (presentation.status !== 'working') {
-      this.#stopTimer();
     }
     this.#apply();
   }
@@ -82,6 +81,8 @@ export class DocumentTabPresenter implements TabPresenter {
     const url = faviconUrl(shown.status, shown.lit, this.#dot);
     if (url === null) this.#restoreIcons();
     else this.#setIcons(url);
+    // Our own writes are not page changes: don't run again for them.
+    this.#observer.takeRecords();
   }
 
   #setIcons(url: string): void {

@@ -3,6 +3,10 @@
 
 import type { PageSnapshot, WatchScope } from '@tabtender/core';
 
+// The provider's capture snippets read the pane the same way (pane-reader.test.ts checks Claude Code's).
+export const LIVE_REGIONS = '[aria-live]';
+export const LABELS = 'button, [role="status"]';
+
 const text = (element: Element) => element.textContent.replace(/\s+/g, ' ').trim();
 
 const texts = (pane: Element, selector: string, read: (element: Element) => string) =>
@@ -14,12 +18,8 @@ export function readPane(pane: Element, scope: WatchScope): PageSnapshot {
     markers: scope.markers
       .filter(({ selector }) => pane.querySelector(selector) !== null)
       .map(({ name }) => name),
-    liveRegionTexts: texts(pane, '[aria-live]', text),
-    labels: texts(
-      pane,
-      'button, [role="status"]',
-      (element) => element.getAttribute('aria-label') || text(element),
-    ),
+    liveRegionTexts: texts(pane, LIVE_REGIONS, text),
+    labels: texts(pane, LABELS, (element) => element.getAttribute('aria-label') || text(element)),
     stopClicked: false,
   };
 }

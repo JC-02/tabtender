@@ -1,22 +1,11 @@
-/// <reference types="node" />
-import { readFileSync } from 'node:fs';
 import type { PageSnapshot, TabPresentation } from '@tabtender/core';
 import { FakeClock, FakeTabPresenter } from '@tabtender/core/testing';
 import { claudeCode } from '@tabtender/provider-claude-code';
 import { describe, expect, it, vi } from 'vitest';
+import { fixture, snapshot } from '../../e2e/mock-pane.ts';
 import { StatusTracker } from './status-tracker.ts';
 
-const fixture = (path: string) =>
-  JSON.parse(
-    readFileSync(
-      new URL(`../../../../packages/provider-claude-code/fixtures/${path}`, import.meta.url),
-      'utf8',
-    ),
-  );
-const page = (name: string): PageSnapshot => ({
-  ...fixture(`page/${name}.json`).snapshot,
-  stopClicked: false,
-});
+const page = (name: string): PageSnapshot => ({ ...snapshot(name), stopClicked: false });
 
 const WORKING = page('working');
 const QUESTION = page('needs-input-question');
