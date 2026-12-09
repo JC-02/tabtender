@@ -16,12 +16,43 @@ Air traffic control for cloud coding agents: every session tab says what it is a
 - Grouping only suggested.
 - No provider names or logos in our branding.
 
+## Layers
+
+Ports and adapters (hexagonal architecture), mapped onto model, view and controller. `pnpm arch` (dependency-cruiser, `.dependency-cruiser.cjs`) enforces the imports.
+
+| Layer        | Role             | Contains                                                                          | Rule                                                     |
+| ------------ | ---------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Domain       | Model            | Session record, status types, rules engine, unread policy                         | Pure functions; no browser APIs or I/O                   |
+| Ports        | Contracts        | `ProviderAdapter`, `TabPresenter`, `SessionStore`, `MessageBus`, `Badge`, `Clock` | Domain and application depend only on these              |
+| Application  | Controller       | `StatusTracker` (tab), `SessionRegistry` and `AttentionService` (background)      | Coordinates domain and ports; no direct `chrome.*` calls |
+| Adapters     | Plumbing         | `provider-claude-code`, Chrome implementations of the ports                       | The only code that knows claude.ai or Chrome             |
+| Views        | View             | Favicon renderer; later the side panel components                                 | Presentation only                                        |
+| Entry points | Composition root | Wire real adapters into controllers                                               | Thin humble objects, almost no logic                     |
+
+Allowed imports, as checked today:
+
+- `packages/core/src/domain` imports only other domain files.
+- `packages/core/src/ports` imports only domain and ports.
+- `packages/core` uses no npm packages or Node built-ins, and never imports a provider or the extension app.
+- A provider package imports only `@tabtender/core` and its own files, never another provider or the extension app.
+- No circular imports anywhere.
+
 ## Commands
 
-| Command        | What it does                                                                      |
-| -------------- | --------------------------------------------------------------------------------- |
-| `pnpm install` | Installs dependencies and turns on the git hooks (`core.hooksPath` = `.githooks`) |
-| `pnpm test`    | Runs the tests with coverage; fails below 100%                                    |
+| Command          | What it does                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm install`   | Installs dependencies, turns on the git hooks (`core.hooksPath` = `.githooks`) and generates WXT's types |
+| `pnpm dev`       | Runs the extension in development mode with live rebuilds                                                |
+| `pnpm build`     | Builds the extension into `apps/extension/.output/chrome-mv3`                                            |
+| `pnpm zip`       | Packages the built extension for the Chrome Web Store                                                    |
+| `pnpm lint`      | Lint and format check (Biome); `pnpm format` fixes what it can                                           |
+| `pnpm typecheck` | Strict TypeScript check of every package                                                                 |
+| `pnpm arch`      | Layer and import rules (dependency-cruiser)                                                              |
+| `pnpm test`      | Unit and integration tests with coverage; fails below 100%                                               |
+| `pnpm test:e2e`  | Builds the extension and runs the Playwright browser tests with it loaded                                |
+| `pnpm mutation`  | Stryker mutation testing on `packages/core`; fails below the minimum score                               |
+
+CI runs each of these as its own job: `lint`, `types`, `architecture`, `unit` (uploads coverage to Codecov), `e2e` and `mutation` (only when `packages/core` or `stryker.config.json` changes).
 
 ## Working rules
 
@@ -42,7 +73,7 @@ These rules apply to everyone working on Tabtender, people and AI agents alike. 
 
 - Author and committer are always **JC-02**, using JC-02's GitHub noreply email (the repo is public, so personal email stays out of history).
 - No AI author, co-author or trailer (`Co-Authored-By`, `Claude-Session`, "Generated with …"), and no message that presents an AI as writing the code.
-- Commit messages follow Conventional Commits (`feat:`, `fix:`, `test:`, `ci:`, `docs:`, `refactor:`, `chore:`), which automated releases rely on. PRs are squash-merged with a Conventional title.
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `test:`, `ci:`, `docs:`, `refactor:`, `chore:`), which automated releases rely on. A person merges each PR with a merge commit or a squash merge; a squash commit gets a Conventional title. PR titles are short and action-driven, with no type prefix.
 - Never commit, push or merge on `main`.
 - Pushes go to working branches only.
 - Merges happen only into a working branch: `main` into a branch that has fallen behind, or one related working branch into another.
