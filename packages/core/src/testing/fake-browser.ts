@@ -1,6 +1,7 @@
 // In-memory fakes of the browser ports, for application-layer tests. Never imported by production code
 // (enforced by .dependency-cruiser.cjs).
-import type { SessionRecord } from '../domain/session.ts';
+import type { SessionData, SessionRecord } from '../domain/session.ts';
+import type { Signals } from '../domain/signals.ts';
 import type { Badge } from '../ports/badge.ts';
 import type { Clock } from '../ports/clock.ts';
 import type { MessageBus, Unsubscribe } from '../ports/message-bus.ts';
@@ -88,6 +89,36 @@ export function sessionRecord(overrides: Partial<SessionRecord> = {}): SessionRe
     unread: false,
     statusLine: null,
     updatedAt: 0,
+    ...overrides,
+  };
+}
+
+/** Page signals for tests: all false unless overridden. */
+export function signals(overrides: Partial<Signals> = {}): Signals {
+  return {
+    needsInput: false,
+    stopButton: false,
+    working: false,
+    turnFinished: false,
+    stopRequested: false,
+    starting: false,
+    ...overrides,
+  };
+}
+
+/** Session data for tests: a title and nothing else known unless overridden. */
+export function sessionData(overrides: Partial<SessionData> = {}): SessionData {
+  return {
+    sessionId: 'session_1',
+    title: '<title>',
+    repo: null,
+    branch: null,
+    environmentId: null,
+    bucket: null,
+    workerIdle: null,
+    usageLimitReached: false,
+    unread: false,
+    statusLine: null,
     ...overrides,
   };
 }

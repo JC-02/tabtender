@@ -14,6 +14,10 @@ export const PLATFORM_BUCKETS = [
 
 export type PlatformBucket = (typeof PLATFORM_BUCKETS)[number];
 
+export function isPlatformBucket(value: unknown): value is PlatformBucket {
+  return (PLATFORM_BUCKETS as readonly unknown[]).includes(value);
+}
+
 /** What a provider adapter reads from the session data the page has already loaded. */
 export interface SessionData {
   readonly sessionId: string;
