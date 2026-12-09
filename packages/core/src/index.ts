@@ -1,5 +1,7 @@
 // Public API of @tabtender/core: domain types and ports. Test fakes live at @tabtender/core/testing.
 
+export type { Attention, AttentionStatus } from './domain/attention.ts';
+export { ATTENTION_ORDER, attentionOf, isLit } from './domain/attention.ts';
 export type { RuleInput, Verdict, VerdictStatus } from './domain/rules.ts';
 export { classify } from './domain/rules.ts';
 export type {
@@ -20,4 +22,5 @@ export type { Clock } from './ports/clock.ts';
 export type { MessageBus, Unsubscribe } from './ports/message-bus.ts';
 export type { Marker, ProviderAdapter, WatchScope } from './ports/provider-adapter.ts';
 export type { SessionStore } from './ports/session-store.ts';
+export type { TabControl } from './ports/tab-control.ts';
 export type { TabPresentation, TabPresenter } from './ports/tab-presenter.ts';
