@@ -35,7 +35,9 @@ export const TEXT = {
 
 export const ORIGIN = 'https://claude.ai';
 // The pages the extension watches; isSessionPage narrows them to session pages.
-export const SCOPE_MATCHES = `${ORIGIN}/code/*`;
+// The session list too: the app moves into a session without loading a page, so the scripts must already
+// be there.
+export const SCOPE_MATCHES = `${ORIGIN}/code*`;
 // Every captured session URL uses a cshk_ id; other pages under /code are not sessions.
 export const SESSION_PAGE_PATH = /^\/code\/cshk_[^/]+$/;
 export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;

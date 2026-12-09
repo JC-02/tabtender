@@ -9,8 +9,6 @@ import { readPane } from './pane-reader.ts';
 export interface PaneEvents {
   snapshot(snapshot: PageSnapshot): void;
   stopClicked(): void;
-  /** The pane left the page, e.g. on navigation away from the session. */
-  paneGone(): void;
 }
 
 /** Starts watching; returns a function that stops. */
@@ -25,10 +23,7 @@ export function watchPane(document: Document, scope: WatchScope, on: PaneEvents)
     if (found === null && pane === null) return;
     paneObserver.disconnect();
     pane = found;
-    if (pane === null) {
-      on.paneGone();
-      return;
-    }
+    if (pane === null) return;
     paneObserver.observe(pane, {
       subtree: true,
       childList: true,

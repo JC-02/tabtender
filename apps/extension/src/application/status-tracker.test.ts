@@ -198,9 +198,10 @@ describe('StatusTracker', () => {
 
   it('gives the tab back and forgets the session when the tab leaves it', () => {
     const { tracker, presenter, show } = setup();
+    tracker.navigating('https://claude.ai/code/cshk_a');
     tracker.sessionData(session());
     tracker.snapshot(WORKING);
-    tracker.leave();
+    tracker.navigating('https://claude.ai/code');
     expect(presenter.restored).toBe(true);
     expect(tracker.record).toBeNull();
     show.mockClear();
@@ -253,8 +254,10 @@ describe('StatusTracker', () => {
 
   it('does not carry the Stop control it saw into the next session', () => {
     const { tracker, shown } = setup();
+    tracker.navigating('https://claude.ai/code/cshk_a');
     tracker.sessionData(session());
     tracker.snapshot(WORKING);
+    tracker.navigating('https://claude.ai/code/cshk_b');
     tracker.sessionData(session({ id: 'cse_2', title: 'Other' }));
     tracker.stopClicked();
     tracker.snapshot(WORKING);

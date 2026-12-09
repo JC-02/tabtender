@@ -24,6 +24,8 @@ export class StatusTracker {
   #stopClicked = false;
   #stopShown = false;
   #shown: TabPresentation | null = null;
+  #path: string | null = null;
+  #onSession = true;
 
   constructor(
     private readonly adapter: ProviderAdapter,
@@ -38,7 +40,7 @@ export class StatusTracker {
   /** A copy of the session data the page loaded. */
   sessionData(body: unknown): void {
     const session = this.adapter.readSessionData(body);
-    if (session === null) return;
+    if (session === null || !this.#onSession) return;
     if (session.sessionId !== this.#session?.sessionId) {
       this.#record = null;
       this.#stopClicked = false;
@@ -66,12 +68,25 @@ export class StatusTracker {
     this.#present(this.#record);
   }
 
-  /** The tab left the session: give it back its own title and icon. */
-  leave(): void {
+  /**
+   * The page is going to another URL, in the app or on load. A new path is a new page: the tab gets its
+   * own title and icon back until that page's session data arrives, and pages that aren't sessions are
+   * left alone. The query and hash don't change the session.
+   */
+  navigating(url: string): void {
+    const path = new URL(url).pathname;
+    if (path === this.#path) return;
+    this.#path = path;
+    this.#onSession = this.adapter.isSessionPage(url);
+    this.#leave();
+  }
+
+  #leave(): void {
     this.#record = null;
     this.#session = null;
     this.#snapshot = null;
     this.#stopClicked = false;
+    this.#stopShown = false;
     this.#shown = null;
     this.presenter.restore();
   }
@@ -80,7 +95,8 @@ export class StatusTracker {
     const session = this.#session;
     const snapshot = this.#snapshot;
     if (session === null) return;
-    if (snapshot === null) {
+    // An empty pane hasn't rendered yet; reading it would make the first status a guess.
+    if (snapshot === null || snapshot.markers.length === 0) {
       this.#show({ title: session.title, status: 'unknown', lit: false });
       return;
     }

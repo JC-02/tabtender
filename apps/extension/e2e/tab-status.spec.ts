@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 import {
   favicon,
+  moveInApp,
   PAGE_ICON,
   PAGE_TITLE,
   SESSION_TITLE,
@@ -88,6 +89,22 @@ test('a page outside the sessions is left alone', async ({ context }) => {
   );
   const tab = await context.newPage();
   await tab.goto('https://claude.ai/code/settings');
+  await expect(tab).toHaveTitle(PAGE_TITLE);
+  expect(await favicon(tab)).toBe(`page ${PAGE_ICON}`);
+});
+
+test('a session opened from the session list, and left for it, without a page load', async ({
+  context,
+}) => {
+  const tab = await context.newPage();
+  await tab.goto('https://claude.ai/code');
+
+  await moveInApp(tab, '/code/cshk_test', { session: true });
+  await showState(tab, snapshot('working'));
+  await expect(tab).toHaveTitle(SESSION_TITLE);
+  await expect.poll(() => favicon(tab)).toBe('working');
+
+  await moveInApp(tab, '/code');
   await expect(tab).toHaveTitle(PAGE_TITLE);
   expect(await favicon(tab)).toBe(`page ${PAGE_ICON}`);
 });

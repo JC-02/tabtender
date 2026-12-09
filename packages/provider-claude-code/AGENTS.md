@@ -12,7 +12,7 @@ that. Every claude.ai string, marker, selector and path it uses lives in `src/pa
 | Member                      | Claude Code value                                                                                                          |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `id`                        | `'claude-code'`                                                                                                            |
-| `scope.matches`             | `https://claude.ai/code/*`                                                                                                 |
+| `scope.matches`             | `https://claude.ai/code*` (the session list too)                                                                           |
 | `scope.paneSelector`        | `[data-testid="primary-pane"]`, the session's own pane; unconfirmed until checked live                                     |
 | `scope.markers`             | `code-prompt-stop`, `TurnStatusClayMark`, `response-status-announcer`, `init-checklist`, each with its selector (ADR 0024) |
 | `scope.stopSelector`        | the `code-prompt-stop` marker's selector                                                                                   |

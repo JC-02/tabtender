@@ -9,7 +9,7 @@ Decision 0019 requests provider host access optionally, when a provider is turne
 
 ## Decision
 
-- The page hook (in the page's world) and the tab status script are declared in the manifest for `https://claude.ai/code/*` at `document_start`, so access is granted at install.
+- The page hook (in the page's world) and the tab status script are declared in the manifest for `https://claude.ai/code*` (the session list too, since the app moves into a session without loading a page) at `document_start`, so access is granted at install.
 - Both are WXT unlisted scripts declared in `wxt.config.ts`, not WXT content scripts, so WXT's content-script runtime isn't bundled.
 - The optional, ask-when-turned-on flow of 0019 arrives with the settings screen, before the first release. 0019 is narrowed until then.
 
@@ -20,4 +20,4 @@ Decision 0019 requests provider host access optionally, when a provider is turne
 
 ## Consequences
 
-One host is requested at install for now. The in-tab code is 14.1 KB and has no timers besides Working's dot step. Scripts declared this way don't get WXT's context helpers, which the in-tab code doesn't use.
+One host is requested at install for now. The in-tab code is 14.3 KB and has no timers besides Working's dot step. Scripts declared this way don't get WXT's context helpers, which the in-tab code doesn't use.

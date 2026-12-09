@@ -66,7 +66,7 @@ See `packages/provider-claude-code/AGENTS.md` for how a provider package is buil
 
 ## Design rules
 
-- Colours only through CSS variables.
+- Colours only through CSS variables. A favicon is a self-contained SVG data URL that can't read our stylesheet, so its colours are CSS variables declared inside the SVG (ADR 0009).
 - Contrast: text at least 4.5:1, icon symbols at least 3:1.
 - Shapes carry meaning, so every status reads without colour.
 - Light and dark themes are both checked.

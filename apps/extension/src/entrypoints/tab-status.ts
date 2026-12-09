@@ -18,12 +18,14 @@ export default defineUnlistedScript({
       if (body !== undefined) tracker.sessionData(body);
     });
 
+    // In-app moves between pages fire the Navigation API's navigate event before the URL changes, so the
+    // next page's session data, whenever it arrives, is not thrown away.
+    tracker.navigating(window.location.href);
+    navigation.addEventListener('navigate', (event) => tracker.navigating(event.destination.url));
+
     watchPane(document, claudeCode.scope, {
       snapshot: (snapshot) => tracker.snapshot(snapshot),
       stopClicked: () => tracker.stopClicked(),
-      paneGone: () => {
-        if (!claudeCode.isSessionPage(window.location.href)) tracker.leave();
-      },
     });
 
     document.addEventListener('visibilitychange', () => {
