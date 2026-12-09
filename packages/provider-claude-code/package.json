@@ -4,6 +4,7 @@
   "private": true,
   "description": "Claude Code adapter: page selectors, status strings and session data mapping",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
