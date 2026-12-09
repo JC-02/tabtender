@@ -173,6 +173,14 @@ describe('applyVerdict: a brief Unknown does not lose what the user has seen', (
     });
   });
 
+  it('the same Unknown cause again is a no-op that keeps the remembered status', () => {
+    const before = applyVerdict(record('done', true), unloaded, clock.now()).record;
+    expect(applyVerdict(before, unloaded, clock.now() + 1)).toEqual({
+      outcome: 'same',
+      record: before,
+    });
+  });
+
   it('a viewed tab comes back Idle, not lit, when the rules say Done again', () => {
     const idle = record('idle');
     const away = applyVerdict(idle, unloaded, clock.now()).record;
