@@ -3,10 +3,10 @@
 Captured from claude.ai/code during the spike (December 2026) and cleaned: chat text, titles, ids, status
 lines, costs and prompts are placeholders such as `<title>`. Field names and status-relevant values are exact.
 
-| Folder          | Shape                                                                           | Used for                           |
-| --------------- | ------------------------------------------------------------------------------- | ---------------------------------- |
-| `page/`         | `{ description, capturedOn, source, snapshot: PageSnapshot, expected: Status }` | `readSignals` and the status rules |
-| `session-data/` | `{ description, capturedOn, source, response, expected: Status }`               | `readSessionData`                  |
+| Folder          | Shape                                                                           | Used for                             |
+| --------------- | ------------------------------------------------------------------------------- | ------------------------------------ |
+| `page/`         | `{ description, capturedOn, source, snapshot: PageSnapshot, expected: Status }` | `readSignals`, then the status rules |
+| `session-data/` | `{ description, capturedOn, source, response, expected: Status }`               | `readSessionData`                    |
 
 `expected` is the status the extension should show for that capture. For session data it assumes a page
 with no open turn. `src/fixtures.test.ts` checks every file's shape.

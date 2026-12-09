@@ -17,4 +17,4 @@ An XState statechart.
 
 ## Consequences
 
-No runtime dependency in the core; every rule is a plain function tested with fixtures and mutation testing.
+No runtime dependency in the core; every rule is a plain function tested with fixtures and mutation testing. The rules and their order are in 0022; the table and the unread policy in 0023.
