@@ -4,6 +4,7 @@ import {
   checkCommitBranch,
   checkCommitMessage,
   checkPushRefs,
+  checkToolUse,
 } from './repo-rules.mjs';
 
 describe('checkBranchName', () => {
@@ -118,4 +119,90 @@ describe('checkPushRefs', () => {
       expect(checkPushRefs(line(ref))).toMatch(/^branch "/);
     },
   );
+});
+
+describe('checkToolUse', () => {
+  const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } });
+  const onMain = (command) => checkToolUse(bash(command), 'main');
+  const onBranch = (command) => checkToolUse(bash(command), 'repo-rules-and-guards');
+
+  it.each([
+    'git status',
+    'git commit -m "feat: x"',
+    'git merge --no-edit origin/main',
+    'git push -u origin repo-rules-and-guards',
+    'git push',
+    'git push origin HEAD',
+    'git',
+    'ls && echo main',
+    'gh pr view 3',
+    'gh pr list',
+    'gh api repos/o/r/pulls',
+    "gh api 'repos/o/r/pulls?state=open'",
+    'gh api repos/o/r/pulls/3/comments -f body=x',
+    'gh api repos/o/r/pulls/3/ccr/ready_for_review -X POST',
+    'gh api repos/o/r/pulls/3 -X PATCH -f title=x',
+    'gh api repos/o/r/issues -f title=x',
+    'gh api repos/o/r/pulls -X',
+  ])('allows %j on a working branch', (command) => {
+    expect(onBranch(command)).toBeNull();
+  });
+
+  it.each([
+    'git commit -m "feat: x"',
+    'git -C . commit -m x',
+    'git -c core.editor=true --no-pager merge feature',
+    'GIT_EDITOR=true git merge feature',
+    'git push',
+    'git push origin HEAD',
+    'git status; git commit -am x',
+  ])('refuses %j on main', (command) => {
+    expect(onMain(command)).toMatch(/never commit, push or merge on main/);
+  });
+
+  it.each([
+    'git push origin main',
+    'git push origin HEAD:main',
+    'git push origin +main',
+    'git push --force origin x:refs/heads/main',
+    'git push origin :main',
+    'cd app && git push origin main',
+    'npm test || git push origin main',
+  ])('refuses %j from any branch', (command) => {
+    expect(onBranch(command)).toMatch(/never commit, push or merge on main/);
+  });
+
+  it.each([
+    'gh pr create --fill',
+    'gh pr merge 3 --squash',
+    'gh pr close 3',
+    'gh pr reopen 3',
+    'gh api repos/o/r/pulls -f title=x -f head=a -f base=main',
+    "gh api -X POST 'repos/o/r/pulls' --input body.json",
+    'gh api --method post repos/o/r/pulls',
+    'gh api -X PUT repos/o/r/pulls/3/merge',
+    'gh api repos/o/r/pulls/3/ccr/auto_merge -X PUT -f merge_method=squash',
+    'gh api -X PATCH repos/o/r/pulls/3 -f state=closed',
+  ])('refuses the PR action %j', (command) => {
+    expect(onBranch(command)).toMatch(/agents never open, merge or close PRs/);
+  });
+
+  it.each([
+    ['mcp__github__create_pull_request', {}],
+    ['mcp__plugin_engineering_github__merge_pull_request', { pullNumber: 3 }],
+    ['mcp__github__update_pull_request', { pullNumber: 3, state: 'closed' }],
+  ])('refuses the GitHub tool %s', (tool_name, tool_input) => {
+    expect(checkToolUse({ tool_name, tool_input }, 'repo-rules-and-guards')).toMatch(
+      /agents never open, merge or close PRs/,
+    );
+  });
+
+  it.each([
+    ['mcp__github__update_pull_request', { pullNumber: 3, title: 'x' }],
+    ['mcp__github__get_pull_request', { pullNumber: 3 }],
+    ['Read', undefined],
+    ['Bash', {}],
+  ])('allows the tool %s with %j', (tool_name, tool_input) => {
+    expect(checkToolUse({ tool_name, tool_input }, 'main')).toBeNull();
+  });
 });
