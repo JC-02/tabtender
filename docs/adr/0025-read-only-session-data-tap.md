@@ -11,7 +11,7 @@ The session's title, repo and bucket come from the session data the page itself 
 
 - A page hook runs in the page's own world at `document_start` and wraps whatever `fetch` the page has, so it coexists with the page's own wrapper. It returns the page's promise unchanged, and never changes, delays or re-sends a request.
 - For a request the provider recognises as session data (path match, query ignored), it reads `response.clone().json()` after the page has its response. Error responses are skipped, and any error switches the tap off for the rest of the page's life.
-- It sends one window message, `{ source: 'tabtender:page-hook', body }`, to its own origin. The content script accepts it only from its own window and origin, and the adapter validates the body before use.
+- It sends one window message, `{ source: 'tabtender:page-hook', url, body }`, to its own origin, with the request URL so the tracker takes only the data of the session the page shows (`ProviderAdapter.isSessionDataFor`). The content script accepts it only from its own window and origin, and the adapter validates the body before use.
 
 ## Alternatives considered
 

@@ -40,6 +40,7 @@ export const ORIGIN = 'https://claude.ai';
 export const SCOPE_MATCHES = `${ORIGIN}/code*`;
 // Session pages use a cshk_ id (spike captures) or a session_ id (seen live, 2026-12-09); other pages
 // under /code are not sessions.
+export const SESSION_ID_PREFIX = 'session_';
 export const SESSION_PAGE_PATH = /^\/code\/(cshk|session)_[^/]+$/;
 export const SESSION_DATA_PATH = /^\/v1\/code\/sessions\/[^/]+$/;
 

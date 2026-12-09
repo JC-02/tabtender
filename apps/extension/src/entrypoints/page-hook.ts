@@ -8,8 +8,8 @@ import { sessionDataMessage } from '../messages.ts';
 
 export default defineUnlistedScript({
   main() {
-    installTap(window, isSessionDataRequest, (body) =>
-      window.postMessage(sessionDataMessage(body), window.location.origin),
+    installTap(window, isSessionDataRequest, (body, url) =>
+      window.postMessage(sessionDataMessage(body, url), window.location.origin),
     );
   },
 });

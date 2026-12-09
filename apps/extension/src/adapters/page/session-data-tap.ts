@@ -10,7 +10,7 @@ const urlOf = (input: RequestInfo | URL) =>
 export function installTap(
   target: { fetch: Fetch },
   isMatch: (url: string) => boolean,
-  deliver: (body: unknown) => void,
+  deliver: (body: unknown, url: string) => void,
 ): void {
   const found = target.fetch;
   let on = true;
@@ -18,9 +18,13 @@ export function installTap(
     on = false;
   };
 
-  function read(response: Response): void {
+  function read(response: Response, url: string): void {
     if (!on || !response.ok) return;
-    response.clone().json().then(deliver).catch(off);
+    response
+      .clone()
+      .json()
+      .then((body) => deliver(body, url))
+      .catch(off);
   }
 
   target.fetch = function tapped(this: unknown, ...args: Parameters<Fetch>) {
@@ -28,7 +32,14 @@ export function installTap(
     if (on) {
       try {
         // The page's own failure is the page's; only an error of ours switches the tap off.
-        if (isMatch(urlOf(args[0]))) pending.then(read, () => {}).catch(off);
+        const url = urlOf(args[0]);
+        if (isMatch(url))
+          pending
+            .then(
+              (response) => read(response, url),
+              () => {},
+            )
+            .catch(off);
       } catch {
         off();
       }

@@ -14,14 +14,16 @@ export default defineUnlistedScript({
     const tracker = new StatusTracker(claudeCode, presenter, Date);
 
     window.addEventListener('message', (event) => {
-      const body = sessionDataFrom(event, window, window.location.origin);
-      if (body !== undefined) tracker.sessionData(body);
+      const data = sessionDataFrom(event, window, window.location.origin);
+      if (data !== undefined) tracker.sessionData(data.body, data.url);
     });
 
-    // In-app moves between pages fire the Navigation API's navigate event before the URL changes, so the
-    // next page's session data, whenever it arrives, is not thrown away.
+    // In-app moves change the URL without a page load. Following the committed URL (not the navigate
+    // event) leaves cancelled navigations and downloads alone; data for the old page is matched away.
     tracker.navigating(window.location.href);
-    navigation.addEventListener('navigate', (event) => tracker.navigating(event.destination.url));
+    navigation.addEventListener('currententrychange', () =>
+      tracker.navigating(window.location.href),
+    );
 
     watchPane(document, claudeCode.scope, {
       snapshot: (snapshot) => tracker.snapshot(snapshot),

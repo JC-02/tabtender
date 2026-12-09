@@ -24,6 +24,7 @@ export class StatusTracker {
   #stopClicked = false;
   #stopShown = false;
   #shown: TabPresentation | null = null;
+  #page: string | null = null;
   #path: string | null = null;
   #onSession = true;
 
@@ -37,10 +38,12 @@ export class StatusTracker {
     return this.#record;
   }
 
-  /** A copy of the session data the page loaded. */
-  sessionData(body: unknown): void {
+  /** A copy of session data the page loaded, and the request it came from. */
+  sessionData(body: unknown, requestUrl: string): void {
+    if (!this.#onSession) return;
+    if (this.#page !== null && !this.adapter.isSessionDataFor(requestUrl, this.#page)) return;
     const session = this.adapter.readSessionData(body);
-    if (session === null || !this.#onSession) return;
+    if (session === null) return;
     if (session.sessionId !== this.#session?.sessionId) {
       this.#record = null;
       this.#stopClicked = false;
@@ -77,6 +80,7 @@ export class StatusTracker {
     const path = new URL(url).pathname;
     if (path === this.#path) return;
     this.#path = path;
+    this.#page = url;
     this.#onSession = this.adapter.isSessionPage(url);
     this.#leave();
   }
@@ -95,9 +99,19 @@ export class StatusTracker {
     const session = this.#session;
     const snapshot = this.#snapshot;
     if (session === null) return;
-    // An empty pane hasn't rendered yet; reading it would make the first status a guess.
+    // An empty pane hasn't rendered yet: reading it would make the first status a guess, and later it
+    // counts as Unknown, so the record says what the tab shows.
     if (snapshot === null || snapshot.markers.length === 0) {
-      this.#show({ title: session.title, status: 'unknown', lit: false });
+      if (this.#record === null) {
+        this.#show({ title: session.title, status: 'unknown', lit: false });
+        return;
+      }
+      this.#record = this.#apply(
+        session,
+        { status: 'unknown', cause: 'unmatched' },
+        this.clock.now(),
+      );
+      this.#present(this.#record);
       return;
     }
 

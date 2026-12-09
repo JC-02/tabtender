@@ -8,7 +8,7 @@ One decision per file. Records 0001–0019 are the Build plan's decisions; later
 | 0002 | [Build on Manifest V3](0002-extension-platform.md)                                                                          | Accepted                   |
 | 0003 | [Build with WXT](0003-build-framework.md)                                                                                   | Accepted                   |
 | 0004 | [Write the side panel in Preact with Signals](0004-side-panel-ui.md)                                                        | Accepted                   |
-| 0005 | [Keep in-tab code plain TypeScript under 15 KB](0005-in-tab-code.md)                                                        | Accepted                   |
+| 0005 | [Keep in-tab code plain TypeScript under 15 KB](0005-in-tab-code.md)                                                        | Accepted, narrowed by 0028 |
 | 0006 | [Model status changes as pure rules and a typed transition table](0006-status-transitions.md)                               | Accepted                   |
 | 0007 | [Use a pnpm workspace with core, provider and extension packages](0007-repository-layout.md)                                | Accepted                   |
 | 0008 | [Style with CSS variables](0008-styling.md)                                                                                 | Accepted                   |
@@ -26,7 +26,7 @@ One decision per file. Records 0001–0019 are the Build plan's decisions; later
 | 0020 | [Providers read a plain page snapshot](0020-providers-read-a-page-snapshot.md)                                              | Accepted                   |
 | 0021 | [Test with in-memory port fakes and WXT's fakeBrowser](0021-fake-browser.md)                                                | Accepted                   |
 | 0022 | [Classify status from neutral signals in a fixed priority order](0022-status-rules-input-and-priority.md)                   | Accepted                   |
-| 0023 | [Apply verdicts through an explicit transition table, with an unread policy](0023-transition-table-and-unread-policy.md)    | Accepted                   |
+| 0023 | [Apply verdicts through an explicit transition table, with an unread policy](0023-transition-table-and-unread-policy.md)    | Accepted, narrowed by 0028 |
 | 0024 | [Give each marker its selector in the provider's watch scope](0024-marker-selectors-in-the-watch-scope.md)                  | Accepted                   |
 | 0025 | [Read a copy of the page's session data through a read-only fetch tap](0025-read-only-session-data-tap.md)                  | Accepted                   |
 | 0026 | [Unit test the DOM adapters with happy-dom](0026-happy-dom-for-dom-adapters.md)                                             | Accepted                   |

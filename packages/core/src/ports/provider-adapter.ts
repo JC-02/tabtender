@@ -28,6 +28,8 @@ export interface ProviderAdapter {
   readonly scope: WatchScope;
   isSessionPage(url: string): boolean;
   isSessionDataRequest(url: string): boolean;
+  /** Whether a session data request is for the session the page shows, so other sessions' data is left out. */
+  isSessionDataFor(requestUrl: string, pageUrl: string): boolean;
   readSignals(snapshot: PageSnapshot): Signals;
   /** Maps the page's own session data response; null when it isn't one this adapter understands. */
   readSessionData(body: unknown): SessionData | null;

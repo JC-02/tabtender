@@ -73,7 +73,7 @@ describe('installTap', () => {
     status = 200;
     await target.fetch(SESSION);
     await settle();
-    expect(deliver).toHaveBeenCalledWith({ error: 'x' });
+    expect(deliver).toHaveBeenCalledWith({ error: 'x' }, SESSION);
   });
 
   it("passes the page's own failures through untouched and stays on", async () => {
@@ -87,7 +87,7 @@ describe('installTap', () => {
     fail = false;
     await target.fetch(SESSION);
     await settle();
-    expect(deliver).toHaveBeenCalledWith({ id: 2 });
+    expect(deliver).toHaveBeenCalledWith({ id: 2 }, SESSION);
   });
 
   it('works alongside a wrapper the page installed first', async () => {
@@ -98,7 +98,7 @@ describe('installTap', () => {
     await target.fetch(SESSION);
     await settle();
     expect(pageWrapper).toHaveBeenCalledTimes(1);
-    expect(deliver).toHaveBeenCalledWith({ id: 3 });
+    expect(deliver).toHaveBeenCalledWith({ id: 3 }, SESSION);
   });
 
   describe('switches itself off quietly on any error of its own', () => {
