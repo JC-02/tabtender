@@ -34,6 +34,7 @@ describe('claudeCode adapter', () => {
     ['https://claude.ai/code/', false],
     ['https://claude.ai/code/cshk_abc/settings', false],
     ['https://claude.ai/chat/abc', false],
+    ['https://claude.ai/old/code/cshk_abc', false],
     ['http://claude.ai/code/cshk_abc', false],
     ['https://example.com/code/cshk_abc', false],
     ['not a url', false],
@@ -48,6 +49,7 @@ describe('claudeCode adapter', () => {
     ['/v1/code/sessions/session_1/events', false],
     ['/v1/code/sessions', false],
     ['/v1/code/sessions/', false],
+    ['/api/v1/code/sessions/session_1', false],
     ['https://example.com/v1/code/sessions/session_1', false],
     ['https://[bad-host/v1/code/sessions/session_1', false],
   ])('isSessionDataRequest(%s) is %s', (url, expected) => {
