@@ -90,6 +90,27 @@ describe('readSignals: each signal on its own', () => {
     ).toBe(true);
   });
 
+  it.each<readonly [string, readonly string[]]>([
+    ['the Stop button', ['code-prompt-stop']],
+    ['the turn mark', OPEN_TURN],
+  ])(
+    'a lingering finished or stopped announcement does not end a turn that %s shows is open',
+    (_name, markers) => {
+      const read = readSignals(
+        snapshot({
+          markers,
+          liveRegionTexts: [
+            'Claude finished the response',
+            '<step summary> Stopped',
+            'Claude is responding',
+          ],
+        }),
+      );
+      expect(read.turnFinished).toBe(false);
+      expect(classify({ unloaded: false, page: read, session: null }).status).toBe('unknown');
+    },
+  );
+
   it('a pane with no Stop button, turn mark or boot checklist has finished its turn', () => {
     expect(readSignals(snapshot()).turnFinished).toBe(true);
   });

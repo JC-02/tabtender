@@ -226,6 +226,11 @@ describe('classify: priority conflicts', () => {
       { status: 'failed', reason: 'usage-limit' },
     ],
     [
+      'Stopped wins over Starting (a crashed worker restarting)',
+      input({ page: page({ turnFinished: true, stopRequested: true, starting: true }) }),
+      { status: 'stopped' },
+    ],
+    [
       'Done wins over Starting',
       input({ page: page({ turnFinished: true, starting: true }) }),
       { status: 'done' },

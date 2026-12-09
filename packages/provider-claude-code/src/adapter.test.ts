@@ -32,6 +32,8 @@ describe('claudeCode adapter', () => {
     ['https://claude.ai/code/cshk_abc?tab=1#end', true],
     ['https://claude.ai/code', false],
     ['https://claude.ai/code/', false],
+    ['https://claude.ai/code/new', false],
+    ['https://claude.ai/code/settings', false],
     ['https://claude.ai/code/cshk_abc/settings', false],
     ['https://claude.ai/chat/abc', false],
     ['https://claude.ai/old/code/cshk_abc', false],
