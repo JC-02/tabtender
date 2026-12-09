@@ -26,8 +26,7 @@ export function shownStatus(record: SessionRecord): Status | null {
 }
 
 export function isLit(record: SessionRecord): boolean {
-  const status = shownStatus(record);
-  return record.unread && status !== null && lightsUp(status);
+  return record.unread && lightsUp(shownStatus(record));
 }
 
 export function attentionOf(records: readonly SessionRecord[]): Attention {

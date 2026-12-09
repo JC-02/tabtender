@@ -4,9 +4,15 @@
 import type { SessionRecord } from './session.ts';
 import type { Status } from './status.ts';
 
-const LIGHTING: ReadonlySet<Status> = new Set<Status>(['needs-input', 'done', 'stopped', 'failed']);
+const LIGHTING: ReadonlySet<Status | null> = new Set<Status | null>([
+  'needs-input',
+  'done',
+  'stopped',
+  'failed',
+]);
 
-export function lightsUp(status: Status): boolean {
+/** Whether a status lights its tab when entered; no status lights nothing. */
+export function lightsUp(status: Status | null): boolean {
   return LIGHTING.has(status);
 }
 
