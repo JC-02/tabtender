@@ -5,19 +5,31 @@ app's pages. This one covers Claude Code on claude.ai.
 
 ## What it supplies
 
-One object implementing the core's `ProviderAdapter` port (`@tabtender/core`). The adapter itself is
-built in step 2; the values below come from the spike captures.
+One object, `claudeCode` (`src/adapter.ts`), implementing the core's `ProviderAdapter` port
+(`@tabtender/core`). Every claude.ai string, marker and path it uses lives in `src/page.ts`.
 
 | Member                      | Claude Code value                                                                       |
 | --------------------------- | --------------------------------------------------------------------------------------- |
 | `id`                        | `'claude-code'`                                                                         |
 | `scope.matches`             | `https://claude.ai/code/*`                                                              |
-| `scope.paneSelector`        | The session's own pane (`primary-pane`); never the sidebar, which shows other sessions  |
+| `scope.paneSelector`        | `[data-testid="primary-pane"]`, the session's own pane; unconfirmed until step 3        |
 | `scope.markers`             | `code-prompt-stop`, `TurnStatusClayMark`, `response-status-announcer`, `init-checklist` |
-| `isSessionDataRequest(url)` | Path `/v1/code/sessions/<id>`, any query string                                         |
+| `isSessionPage(url)`        | `https://claude.ai/code/<id>`                                                           |
+| `isSessionDataRequest(url)` | Path `/v1/code/sessions/<id>` on claude.ai, absolute or relative, any query string      |
 | `readSignals(snapshot)`     | Page snapshot to the six standard signals, using the English status strings (ADR 0022)  |
 | `readSessionData(body)`     | Session data fields to the core's `SessionData`; `worker_status` becomes `workerIdle`   |
-| `accentColor`               | Claude orange, for extension UI only                                                    |
+| `accentColor`               | Claude orange `#D97757`, for extension UI only                                          |
+
+How the page signals are read:
+
+| Signal          | From                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `needsInput`    | "Needs your input" (announced or as a label), "Claude is asking: …" or "Proposing plan"    |
+| `stopButton`    | the `code-prompt-stop` marker                                                              |
+| `working`       | the "Working" announcement                                                                 |
+| `turnFinished`  | "Claude finished the response", or no Stop button, turn mark or boot checklist in the pane |
+| `stopRequested` | a recorded Stop click, or an announcement ending in " Stopped"                             |
+| `starting`      | always false until a new session is captured booting                                       |
 
 ## Rules
 
