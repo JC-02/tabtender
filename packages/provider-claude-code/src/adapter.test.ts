@@ -9,16 +9,23 @@ describe('claudeCode adapter', () => {
     expect(claudeCode.accentColor).toBe('#D97757');
   });
 
-  it('watches only the session pane, for the four markers the rules read', () => {
+  it('watches only the session pane, for the four markers the rules read and the Stop control', () => {
     expect(claudeCode.scope).toEqual({
       matches: 'https://claude.ai/code/*',
       paneSelector: '[data-testid="primary-pane"]',
       markers: [
-        'code-prompt-stop',
-        'TurnStatusClayMark',
-        'response-status-announcer',
-        'init-checklist',
+        { name: 'code-prompt-stop', selector: '[data-testid="code-prompt-stop"]' },
+        {
+          name: 'TurnStatusClayMark',
+          selector: '[data-testid="TurnStatusClayMark"], [class*="TurnStatusClayMark"]',
+        },
+        {
+          name: 'response-status-announcer',
+          selector: '[data-testid="response-status-announcer"]',
+        },
+        { name: 'init-checklist', selector: '[data-testid="init-checklist"]' },
       ],
+      stopSelector: '[data-testid="code-prompt-stop"]',
     });
   });
 
