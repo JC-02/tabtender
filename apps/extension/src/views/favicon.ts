@@ -2,7 +2,7 @@
 // One SVG carries both themes as CSS variables, so the icon follows the browser's light or dark mode
 // without a redraw. Shapes and symbols say which status it is, whatever the colour.
 
-import { lightsUp, type Status } from '@tabtender/core';
+import { type AttentionStatus, lightsUp, type Status } from '@tabtender/core';
 
 const SHAPE = {
   circle: 'M8 2a6 6 0 1 1 0 12a6 6 0 1 1 0-12z',
@@ -92,6 +92,11 @@ function theme(look: Look, lit: boolean, mode: 0 | 1): string {
  * The tab icon for a status as SVG text; null for Unknown, which keeps the page's own favicon. Only the
  * four statuses that light up are ever drawn lit. `dot` is Working's step: which of its three dots is on.
  */
+/** The light-theme colour of a lit status, shared with the toolbar badge so both read the same. */
+export function statusColor(status: AttentionStatus): string {
+  return HUE[LOOK[status].hue][0];
+}
+
 export function faviconSvg(status: Status, lit: boolean, dot = 0): string | null {
   if (status === 'unknown') return null;
   const look = status === 'working' ? working(dot) : LOOK[status];
