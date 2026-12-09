@@ -33,13 +33,14 @@ function pane(content: string): Element {
 
 describe('readPane', () => {
   it.each(captures)('reads the %s capture back as its snapshot', (_name, snapshot) => {
-    const read = readPane(pane(paneContent(snapshot)), scope, snapshot.stopClicked);
-    expect(read).toEqual({ ...snapshot, markers: scoped(snapshot.markers) });
-    expect(claudeCode.readSignals(read)).toEqual(claudeCode.readSignals(snapshot));
+    const read = readPane(pane(paneContent(snapshot)), scope);
+    const clicked = { ...read, stopClicked: snapshot.stopClicked };
+    expect(clicked).toEqual({ ...snapshot, markers: scoped(snapshot.markers) });
+    expect(claudeCode.readSignals(clicked)).toEqual(claudeCode.readSignals(snapshot));
   });
 
   it('reads nothing outside the pane', () => {
-    expect(readPane(pane(''), scope, false)).toEqual({
+    expect(readPane(pane(''), scope)).toEqual({
       markers: [],
       liveRegionTexts: [],
       labels: [],
@@ -54,7 +55,6 @@ describe('readPane', () => {
           '<div data-testid="code-prompt-stop"></div>',
       ),
       scope,
-      false,
     );
     expect(read.markers).toEqual(['code-prompt-stop', 'TurnStatusClayMark']);
   });
@@ -65,7 +65,6 @@ describe('readPane', () => {
         '<p aria-live="polite">  Claude is \n responding </p><p aria-live="assertive"> </p><p aria-live="off">Working</p>',
       ),
       scope,
-      false,
     );
     expect(read.liveRegionTexts).toEqual(['Claude is responding', 'Working']);
   });
@@ -77,12 +76,11 @@ describe('readPane', () => {
           '<button></button><span role="status">Running</span>',
       ),
       scope,
-      false,
     );
     expect(read.labels).toEqual(['Accept and use auto mode', 'Reject', 'Running']);
   });
 
-  it('passes the recorded Stop click through', () => {
-    expect(readPane(pane(''), scope, true).stopClicked).toBe(true);
+  it('leaves the Stop click to the caller, who records it', () => {
+    expect(readPane(pane(''), scope).stopClicked).toBe(false);
   });
 });
