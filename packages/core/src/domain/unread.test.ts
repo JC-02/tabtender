@@ -16,6 +16,7 @@ const record = (status: Status, unread: boolean): SessionRecord => ({
   status,
   unknownCause: status === 'unknown' ? 'unmatched' : null,
   failureReason: status === 'failed' ? 'platform' : null,
+  statusBeforeUnknown: null,
   unread,
   statusLine: null,
   updatedAt: 0,

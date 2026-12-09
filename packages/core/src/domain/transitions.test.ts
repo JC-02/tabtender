@@ -33,6 +33,7 @@ const record = (status: Status, unread = false): SessionRecord => ({
   status,
   unknownCause: status === 'unknown' ? 'unmatched' : null,
   failureReason: status === 'failed' ? 'platform' : null,
+  statusBeforeUnknown: null,
   unread,
   statusLine: null,
   updatedAt: 0,
@@ -64,7 +65,6 @@ describe('applyVerdict', () => {
     ['needs-input', 'working', false],
     ['done', 'watching', false],
     ['unknown', 'starting', false],
-    ['done', 'unknown', false],
   ])('%s → %s changes the status; unread is %s', (from, to, unread) => {
     const result = applyVerdict(record(from, !unread), verdictFor(to), clock.now());
     expect(result).toEqual({
@@ -137,6 +137,75 @@ describe('applyVerdict', () => {
       status: 'done',
       failureReason: null,
       unknownCause: null,
+    });
+  });
+});
+
+describe('applyVerdict: a brief Unknown does not lose what the user has seen', () => {
+  const unloaded: Verdict = { status: 'unknown', cause: 'unloaded' };
+
+  it('entering Unknown remembers the status and keeps unread', () => {
+    expect(applyVerdict(record('done', true), unloaded, clock.now())).toEqual({
+      outcome: 'changed',
+      record: {
+        ...record('unknown', true),
+        unknownCause: 'unloaded',
+        statusBeforeUnknown: 'done',
+        updatedAt: 1000,
+      },
+    });
+  });
+
+  it('a new Unknown cause keeps the remembered status', () => {
+    const before = { ...record('unknown'), statusBeforeUnknown: 'idle' as const };
+    expect(applyVerdict(before, unloaded, clock.now()).record).toMatchObject({
+      unknownCause: 'unloaded',
+      statusBeforeUnknown: 'idle',
+    });
+  });
+
+  it('a viewed tab comes back Idle, not lit, when the rules say Done again', () => {
+    const idle = record('idle');
+    const away = applyVerdict(idle, unloaded, clock.now()).record;
+    expect(applyVerdict(away, { status: 'done' }, clock.now())).toEqual({
+      outcome: 'changed',
+      record: { ...idle, updatedAt: 1000 },
+    });
+  });
+
+  it.each<readonly [Status, boolean]>([
+    ['done', true],
+    ['stopped', false],
+    ['needs-input', true],
+  ])('%s comes back as it was, unread %s', (status, unread) => {
+    const before = record(status, unread);
+    const away = applyVerdict(before, unloaded, clock.now()).record;
+    expect(applyVerdict(away, verdictFor(status), clock.now())).toEqual({
+      outcome: 'changed',
+      record: { ...before, updatedAt: 1000 },
+    });
+  });
+
+  it('Failed comes back with the reason the rules give now', () => {
+    const away = applyVerdict(record('failed'), unloaded, clock.now()).record;
+    expect(
+      applyVerdict(away, { status: 'failed', reason: 'usage-limit' }, clock.now()).record,
+    ).toEqual({ ...record('failed'), failureReason: 'usage-limit', updatedAt: 1000 });
+  });
+
+  it('a different status after Unknown is a normal change that forgets the old one', () => {
+    const away = applyVerdict(record('working'), unloaded, clock.now()).record;
+    expect(applyVerdict(away, { status: 'done' }, clock.now())).toEqual({
+      outcome: 'changed',
+      record: { ...record('done', true), updatedAt: 1000 },
+    });
+  });
+
+  it('Starting after Unknown is still rejected once the session has started', () => {
+    const away = applyVerdict(record('working'), unloaded, clock.now()).record;
+    expect(applyVerdict(away, { status: 'starting' }, clock.now())).toEqual({
+      outcome: 'rejected',
+      record: away,
     });
   });
 });
