@@ -62,6 +62,7 @@ describe('checkCommitMessage', () => {
     'chore: bump vitest',
     "Merge branch 'main' into repo-rules-and-guards",
     '# Please enter the commit message\nchore: tidy\n\nBody text.\n# comment line',
+    'docs: explain code generated with WXT',
   ])('accepts %j', (message) => {
     expect(checkCommitMessage(message)).toBeNull();
   });
@@ -83,6 +84,7 @@ describe('checkCommitMessage', () => {
     'feat: x\n\nco-authored-by: Someone <a@b.c>',
     'fix: x\n\nClaude-Session: https://claude.ai/code/abc',
     'docs: x\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)',
+    'docs: x\n\nGenerated with Claude Code',
   ])('refuses AI attribution in %j', (message) => {
     expect(checkCommitMessage(message)).toMatch(/no AI author, co-author or trailer/);
   });

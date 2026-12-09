@@ -21,7 +21,7 @@ export function checkBranchName(name) {
 const COMMIT_TYPES = ['feat', 'fix', 'test', 'ci', 'docs', 'refactor', 'chore'];
 const COMMIT_HEADER = new RegExp(`^(${COMMIT_TYPES.join('|')})(\\([a-z0-9-]+\\))?!?: \\S`);
 const MERGE_HEADER = /^Merge /;
-const AI_ATTRIBUTION = /^co-authored-by:|^claude-session:|generated with/im;
+const AI_ATTRIBUTION = /^co-authored-by:|^claude-session:|^\W*generated with/im;
 
 export function checkCommitMessage(message) {
   const lines = message.split('\n').filter((line) => !line.startsWith('#'));
