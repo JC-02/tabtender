@@ -19,6 +19,7 @@ const record = (tabId: number, windowId: number): SessionRecord => ({
   environment: null,
   status: 'working',
   unknownCause: null,
+  failureReason: null,
   unread: false,
   statusLine: null,
   updatedAt: 0,

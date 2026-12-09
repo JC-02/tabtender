@@ -14,11 +14,21 @@ export interface PageSnapshot {
   readonly stopClicked: boolean;
 }
 
-/** The standard signals the status rules read, whatever the provider. */
+/**
+ * The standard signals the status rules read, whatever the provider. The adapter decides each one from a
+ * page snapshot; the rules in rules.ts never see provider strings or selectors (docs/adr/0022).
+ */
 export interface Signals {
+  /** A question or plan approval is waiting on the user. */
   readonly needsInput: boolean;
-  readonly agentRunning: boolean;
+  /** The provider's Stop control is shown. It stays during a question, so it never decides Working alone. */
+  readonly stopButton: boolean;
+  /** The page announces that the agent is working. */
+  readonly working: boolean;
+  /** A turn has ended. Not set for a session that has had no turn yet, such as one still booting. */
   readonly turnFinished: boolean;
-  readonly stopped: boolean;
+  /** The user pressed Stop this turn, or a step was cut off. Stopped once the turn also ends. */
+  readonly stopRequested: boolean;
+  /** The session is booting. Unconfirmed: seen once in the spike captures. */
   readonly starting: boolean;
 }

@@ -22,3 +22,6 @@ export function isStatus(value: unknown): value is Status {
 export const UNKNOWN_CAUSES = ['unloaded', 'unmatched'] as const;
 
 export type UnknownCause = (typeof UNKNOWN_CAUSES)[number];
+
+// Failed carries its reason, shown in the panel and tooltip: a platform failure or a reached usage limit.
+export type FailureReason = 'platform' | 'usage-limit';
