@@ -155,3 +155,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# WXT and test output
+.wxt/
+.output/
+apps/extension/test-results/
+apps/extension/playwright-report/
+reports/
+.stryker-tmp/

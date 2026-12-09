@@ -1,0 +1,19 @@
+{
+  "name": "@tabtender/extension",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Tabtender browser extension (WXT, Manifest V3)",
+  "type": "module",
+  "scripts": {
+    "postinstall": "wxt prepare",
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "test:e2e": "wxt build && playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tabtender/core": "workspace:*",
+    "@tabtender/provider-claude-code": "workspace:*"
+  }
+}

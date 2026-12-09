@@ -10,10 +10,25 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "test": "vitest run --coverage"
+    "dev": "pnpm --filter @tabtender/extension dev",
+    "build": "pnpm --filter @tabtender/extension build",
+    "zip": "pnpm --filter @tabtender/extension zip",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "arch": "depcruise packages apps/extension/src",
+    "test": "vitest run --coverage",
+    "test:e2e": "pnpm --filter @tabtender/extension test:e2e",
+    "mutation": "stryker run"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.1",
+    "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [".wxt/wxt.d.ts", "src", "e2e", "wxt.config.ts", "playwright.config.ts"]
+}
