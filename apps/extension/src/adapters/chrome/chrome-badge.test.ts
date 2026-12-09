@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { browser } from 'wxt/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type Browser, browser } from 'wxt/browser';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ChromeBadge } from './chrome-badge.ts';
 
@@ -19,6 +19,16 @@ describe('ChromeBadge', () => {
     expect([await text(a), await text(b), await text(c)]).toEqual(['2', '2', '']);
     expect(await browser.action.getBadgeBackgroundColor({ tabId: a })).toEqual([217, 119, 6, 255]);
     expect(await browser.action.getBadgeTextColor({ tabId: a })).toBe('#111318');
+  });
+
+  it('never sets the badge for every window through a tab without an id', async () => {
+    const query = vi
+      .spyOn(browser.tabs, 'query')
+      .mockResolvedValueOnce([{ windowId: 1 } as Browser.tabs.Tab]);
+    const setText = vi.spyOn(browser.action, 'setBadgeText');
+    await new ChromeBadge().show(1, { count: 1, status: 'done' });
+    expect(query).toHaveBeenCalled();
+    expect(setText).not.toHaveBeenCalled();
   });
 
   it('clears the count when nothing in the window is lit', async () => {

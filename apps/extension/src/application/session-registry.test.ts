@@ -98,12 +98,13 @@ describe('SessionRegistry: reports from tabs', () => {
     expect(await record(1)).toMatchObject({ status: 'unknown', statusBeforeUnknown: null });
   });
 
-  it('drops the tab when it leaves its session', async () => {
-    const { registry, tab, record, count } = setup();
+  it('drops the tab when it leaves its session, and lets Chrome unload it again', async () => {
+    const { registry, tab, record, count, tabs } = setup();
     await registry.report(tab(1), done);
     await registry.report(tab(1), null);
     expect(await record(1)).toBeUndefined();
     expect(count(1)).toBe(0);
+    expect(tabs.kept.size).toBe(0);
   });
 
   it('ignores reports from pages no provider knows as a session', async () => {
@@ -124,6 +125,20 @@ describe('SessionRegistry: reports from tabs', () => {
 });
 
 describe('SessionRegistry: tab events', () => {
+  it('recounts a window on request, in turn with the other events', async () => {
+    const { registry, tab, badge } = setup();
+    const recount = registry.recount(1);
+    const report = registry.report(tab(1), done);
+    await Promise.all([recount, report]);
+    expect(badge.shown.get(1)).toEqual({ count: 1, status: 'done' });
+  });
+
+  it('gives the window a tab moved into its badge, even a tab it does not track', async () => {
+    const { registry, badge } = setup();
+    await registry.attached(9, 2);
+    expect(badge.shown.get(2)).toEqual({ count: 0, status: null });
+  });
+
   it('drops a closed tab from its window', async () => {
     const { registry, tab, record, count } = setup();
     await registry.report(tab(1), done);
@@ -142,10 +157,11 @@ describe('SessionRegistry: tab events', () => {
     expect(count(2)).toBe(1);
   });
 
-  it('follows a tab that Chrome replaced with another', async () => {
-    const { registry, tab, record, count } = setup();
+  it('follows a tab that Chrome replaced with another, and keeps the new one loaded', async () => {
+    const { registry, tab, record, count, tabs } = setup();
     await registry.report(tab(1), done);
     await registry.replaced(7, 1);
+    expect(tabs.kept).toEqual(new Set([1, 7]));
     expect(await record(1)).toBeUndefined();
     expect(await record(7)).toMatchObject({ tabId: 7, status: 'done', unread: true });
     expect(count(1)).toBe(1);
@@ -167,19 +183,19 @@ describe('SessionRegistry: tab events', () => {
   });
 
   it('drops a tab that navigated away from session pages', async () => {
-    const { registry, tab, record, count } = setup();
+    const { registry, tab, record, count, tabs } = setup();
     await registry.report(tab(1), done);
     await registry.navigated(1, 'https://agent.test/s/2');
     expect(await record(1)).toBeDefined();
     await registry.navigated(1, 'https://example.com/');
     expect(await record(1)).toBeUndefined();
     expect(count(1)).toBe(0);
+    expect(tabs.kept.size).toBe(0);
   });
 
   it('ignores events for tabs it does not track', async () => {
     const { registry, badge } = setup();
     await registry.closed(9);
-    await registry.attached(9, 2);
     await registry.replaced(8, 9);
     await registry.discarded(9);
     await registry.navigated(9, 'https://example.com/');

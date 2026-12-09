@@ -66,12 +66,14 @@ describe('FakeBadge', () => {
 });
 
 describe('FakeTabControl', () => {
-  it('remembers the tabs it was asked to keep loaded', async () => {
+  it('remembers the tabs it was asked to keep loaded, until released', async () => {
     const tabs = new FakeTabControl();
     await tabs.keepLoaded(3);
     await tabs.keepLoaded(3);
     await tabs.keepLoaded(4);
     expect(tabs.kept).toEqual(new Set([3, 4]));
+    await tabs.release(3);
+    expect(tabs.kept).toEqual(new Set([4]));
   });
 });
 
