@@ -27,6 +27,10 @@ export function classify({ unloaded, page, session }: RuleInput): Verdict {
   if (page.needsInput || session?.bucket === 'blocked') return { status: 'needs-input' };
   if (page.stopButton && page.working) return { status: 'working' };
   if (page.turnFinished && page.stopRequested) return { status: 'stopped' };
+  // A page that announces an error outranks a working bucket, as a Stop click does.
+  if (page.turnFailed) {
+    return { status: 'failed', reason: page.usageLimit ? 'usage-limit' : 'platform' };
+  }
   if (session?.bucket === 'working' && session.workerIdle === true && !page.stopButton) {
     return { status: 'watching' };
   }

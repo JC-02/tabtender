@@ -31,4 +31,8 @@ export interface Signals {
   readonly stopRequested: boolean;
   /** The session is booting. Unconfirmed: seen once in the spike captures. */
   readonly starting: boolean;
+  /** The turn ended in an error. */
+  readonly turnFailed: boolean;
+  /** The provider shows that a usage limit stopped the session. Read only with turnFailed. */
+  readonly usageLimit: boolean;
 }
