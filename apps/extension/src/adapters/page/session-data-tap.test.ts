@@ -128,6 +128,25 @@ describe('installTap', () => {
       expect(deliver).not.toHaveBeenCalled();
     });
 
+    it('reads no response that arrives after it switched off', async () => {
+      let release: (response: Response) => void = () => {};
+      const late = new Promise<Response>((resolve) => {
+        release = resolve;
+      });
+      const { target, original, deliver } = setup(async () => new Response('not json'));
+      target.fetch(SESSION);
+      original.mockImplementation(() => late);
+      target.fetch(SESSION);
+      await settle();
+      await settle();
+      const response = json({ id: 8 });
+      const clone = vi.spyOn(response, 'clone');
+      release(response);
+      await settle();
+      expect(clone).not.toHaveBeenCalled();
+      expect(deliver).not.toHaveBeenCalled();
+    });
+
     it('when matching a URL throws', async () => {
       const original = vi.fn(async () => json({ id: 7 }));
       const target = { fetch: original as unknown as typeof fetch };

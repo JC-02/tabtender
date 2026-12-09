@@ -3,7 +3,7 @@
 
 import type { PageSnapshot, WatchScope } from '@tabtender/core';
 
-const text = (element: Element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+const text = (element: Element) => element.textContent.replace(/\s+/g, ' ').trim();
 
 const texts = (pane: Element, selector: string, read: (element: Element) => string) =>
   Array.from(pane.querySelectorAll(selector), read).filter(Boolean);
