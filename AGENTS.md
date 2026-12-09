@@ -36,6 +36,8 @@ Allowed imports, as checked today:
 - `packages/core` uses no npm packages or Node built-ins, and never imports a provider or the extension app.
 - A provider package imports only `@tabtender/core` and its own files, never another provider or the extension app.
 - No circular imports anywhere.
+- Code under `packages/*/src` and `apps/extension/src` uses no Node built-ins (it runs in the browser); tests may.
+- Only tests import the in-memory port fakes (`@tabtender/core/testing`).
 
 ## Commands
 
@@ -53,6 +55,43 @@ Allowed imports, as checked today:
 | `pnpm mutation`  | Stryker mutation testing on `packages/core`; fails below the minimum score                               |
 
 CI runs each of these as its own job: `lint`, `types`, `architecture`, `unit` (uploads coverage to Codecov), `e2e` and `mutation` (only when `packages/core` or `stryker.config.json` changes).
+
+## Adapter rules
+
+- All knowledge of a provider's pages lives in its provider package: URL patterns, element markers, text strings, endpoint paths and field mapping. Nothing else names them.
+- Every rule change needs a fixture: a new or changed status rule comes with the captured page or session data that shows it, and a test against that fixture.
+- Never guess a state that hasn't been captured: show Unknown until a fixture exists.
+
+See `packages/provider-claude-code/AGENTS.md` for how a provider package is built.
+
+## Design rules
+
+- Colours only through CSS variables.
+- Contrast: text at least 4.5:1, icon symbols at least 3:1.
+- Shapes carry meaning, so every status reads without colour.
+- Light and dark themes are both checked.
+
+## How to capture a fixture
+
+1. Reproduce the state in a real session on the provider's site, in English.
+2. In DevTools, record the session pane as a page snapshot: the markers present, the non-empty live-region texts in order, the button and status labels, and whether Stop was clicked this turn. For session data, copy the response the page itself loaded (never make a request of your own).
+3. Replace chat text, titles, ids, status lines, costs and prompts with placeholders such as `<title>`. Keep field names and status-relevant values exact.
+4. Save it under the provider's `fixtures/page/` or `fixtures/session-data/` with `description`, `capturedOn`, `source` and `expected`, following `fixtures/README.md`.
+5. Add the test that uses it in the same pull request.
+
+The read-only DevTools snippets used in the spike are not in the repo yet; until they are, capture by hand as above.
+
+## When to write a decision record
+
+Write one in `docs/adr/` (copy `template.md`, take the next number, add it to the index) in the same pull request when a change:
+
+- picks or replaces a tool, framework or library;
+- adds or changes a port, a domain type other code depends on, or a message contract;
+- changes the layers or the import rules;
+- changes a project budget, the privacy guarantees or the permissions requested;
+- reverses or narrows an earlier record (mark that one "Superseded by NNNN").
+
+Small choices inside one module don't need one.
 
 ## Working rules
 

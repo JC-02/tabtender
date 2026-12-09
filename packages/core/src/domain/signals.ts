@@ -1,7 +1,7 @@
 /**
  * A provider-neutral copy of what the session pane shows at one moment. The content script fills it
  * from the elements the adapter names; the adapter turns it into Signals. Plain data, so adapters are
- * pure functions tested against captured fixtures (docs/adr/0021-providers-read-a-page-snapshot.md).
+ * pure functions tested against captured fixtures (docs/adr/0020-providers-read-a-page-snapshot.md).
  */
 export interface PageSnapshot {
   /** Markers found in the pane, such as test ids or component names (e.g. 'code-prompt-stop'). */
