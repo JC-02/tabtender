@@ -21,7 +21,7 @@ export interface Attention {
 }
 
 /** The status a record counts as: a discarded tab counts as what it showed before it went Unknown. */
-function shownStatus(record: SessionRecord): Status | null {
+export function shownStatus(record: SessionRecord): Status | null {
   return record.status === 'unknown' ? record.statusBeforeUnknown : record.status;
 }
 

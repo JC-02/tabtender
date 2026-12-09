@@ -1,7 +1,7 @@
 // Public API of @tabtender/core: domain types and ports. Test fakes live at @tabtender/core/testing.
 
 export type { Attention, AttentionStatus } from './domain/attention.ts';
-export { ATTENTION_ORDER, attentionOf, isLit } from './domain/attention.ts';
+export { ATTENTION_ORDER, attentionOf, isLit, shownStatus } from './domain/attention.ts';
 export type { RuleInput, Verdict, VerdictStatus } from './domain/rules.ts';
 export { classify } from './domain/rules.ts';
 export type {
