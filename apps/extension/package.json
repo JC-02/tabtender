@@ -15,5 +15,9 @@
   "dependencies": {
     "@tabtender/core": "workspace:*",
     "@tabtender/provider-claude-code": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "wxt": "0.21.5"
   }
 }
