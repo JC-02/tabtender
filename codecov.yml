@@ -1,0 +1,9 @@
+# Coverage must never drop: the whole project and every PR's changed lines stay at 100%.
+coverage:
+  status:
+    project:
+      default:
+        target: 100%
+    patch:
+      default:
+        target: 100%
