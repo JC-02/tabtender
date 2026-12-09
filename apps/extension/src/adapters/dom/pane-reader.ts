@@ -8,7 +8,8 @@ const text = (element: Element) => element.textContent.replace(/\s+/g, ' ').trim
 const texts = (pane: Element, selector: string, read: (element: Element) => string) =>
   Array.from(pane.querySelectorAll(selector), read).filter(Boolean);
 
-export function readPane(pane: Element, scope: WatchScope, stopClicked: boolean): PageSnapshot {
+/** What the pane shows now. A Stop click is an event, not something on screen: the caller records it. */
+export function readPane(pane: Element, scope: WatchScope): PageSnapshot {
   return {
     markers: scope.markers
       .filter(({ selector }) => pane.querySelector(selector) !== null)
@@ -19,6 +20,6 @@ export function readPane(pane: Element, scope: WatchScope, stopClicked: boolean)
       'button, [role="status"]',
       (element) => element.getAttribute('aria-label') || text(element),
     ),
-    stopClicked,
+    stopClicked: false,
   };
 }
