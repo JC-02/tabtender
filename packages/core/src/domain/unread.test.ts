@@ -74,4 +74,25 @@ describe('viewTab', () => {
       expect(viewTab(before, clock.now())).toBe(before);
     },
   );
+
+  it.each<readonly [Status, boolean]>([
+    ['done', true],
+    ['stopped', false],
+  ])(
+    'viewing a briefly Unknown tab that was %s (lit %s) makes it come back Idle',
+    (before, lit) => {
+      const away = { ...record('unknown', lit), statusBeforeUnknown: before };
+      expect(viewTab(away, clock.now())).toEqual({
+        ...away,
+        statusBeforeUnknown: 'idle',
+        unread: false,
+        updatedAt: 500,
+      });
+    },
+  );
+
+  it('viewing a briefly Unknown tab that was Working changes nothing', () => {
+    const away = { ...record('unknown', false), statusBeforeUnknown: 'working' as const };
+    expect(viewTab(away, clock.now())).toBe(away);
+  });
 });
