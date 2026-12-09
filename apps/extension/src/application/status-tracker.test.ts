@@ -1,0 +1,217 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import type { PageSnapshot, TabPresentation } from '@tabtender/core';
+import { FakeClock, FakeTabPresenter } from '@tabtender/core/testing';
+import { claudeCode } from '@tabtender/provider-claude-code';
+import { describe, expect, it, vi } from 'vitest';
+import { StatusTracker } from './status-tracker.ts';
+
+const fixture = (path: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../../packages/provider-claude-code/fixtures/${path}`, import.meta.url),
+      'utf8',
+    ),
+  );
+const page = (name: string): PageSnapshot => ({
+  ...fixture(`page/${name}.json`).snapshot,
+  stopClicked: false,
+});
+
+const WORKING = page('working');
+const QUESTION = page('needs-input-question');
+const FINISHED = page('finished');
+// The Stop button without a working announcement matches no rule.
+const UNMATCHED: PageSnapshot = { ...WORKING, liveRegionTexts: [], labels: [] };
+
+const session = (overrides: Record<string, unknown> = {}) => ({
+  id: 'cse_1',
+  title: 'Fix auth token refresh',
+  worker_status: 'running',
+  status_bucket: null,
+  unread: false,
+  ...overrides,
+});
+
+function setup() {
+  const presenter = new FakeTabPresenter();
+  const show = vi.spyOn(presenter, 'show');
+  const clock = new FakeClock(1000);
+  const tracker = new StatusTracker(claudeCode, presenter, clock);
+  const shown = () => presenter.shown;
+  return { tracker, presenter, show, clock, shown };
+}
+
+const as = (status: TabPresentation['status'], lit = false, title = 'Fix auth token refresh') => ({
+  title,
+  status,
+  lit,
+});
+
+describe('StatusTracker', () => {
+  it('shows nothing until the session data gives the tab a title', () => {
+    const { tracker, show } = setup();
+    tracker.snapshot(WORKING);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('shows the title as soon as it is known, keeping the icon until the pane is read', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    expect(shown()).toEqual(as('unknown'));
+  });
+
+  it('shows the status the pane gives, once both are known, in either order', () => {
+    const first = setup();
+    first.tracker.snapshot(WORKING);
+    first.tracker.sessionData(session());
+    expect(first.shown()).toEqual(as('working'));
+
+    const second = setup();
+    second.tracker.sessionData(session());
+    second.tracker.snapshot(WORKING);
+    expect(second.shown()).toEqual(as('working'));
+  });
+
+  it('ignores session data the adapter does not understand', () => {
+    const { tracker, show } = setup();
+    tracker.sessionData({ unexpected: true });
+    tracker.snapshot(WORKING);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('lights Needs input and Done as they arrive, and rests them when the tab is viewed', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.snapshot(QUESTION);
+    expect(shown()).toEqual(as('needs-input', true));
+    tracker.viewed();
+    expect(shown()).toEqual(as('needs-input'));
+    tracker.snapshot(WORKING);
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('done', true));
+    tracker.viewed();
+    expect(shown()).toEqual(as('idle'));
+  });
+
+  it('shows Stopped when the turn ends after a Stop click', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.stopClicked();
+    expect(shown()).toEqual(as('working'));
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('stopped', true));
+    tracker.viewed();
+    expect(shown()).toEqual(as('idle'));
+  });
+
+  it('forgets the Stop click once the next turn starts', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.stopClicked();
+    tracker.snapshot(FINISHED);
+    tracker.snapshot(WORKING);
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('done', true));
+  });
+
+  it('keeps a Stop click made while the Stop control is still shown', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.stopClicked();
+    tracker.snapshot(WORKING);
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('stopped', true));
+  });
+
+  it('does not light what it sees first: an opened tab is not a change', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('done'));
+  });
+
+  it('lights what it sees first when the platform says it is unread', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session({ unread: true }));
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('done', true));
+  });
+
+  it('shows Watching from the session data while the pane has no open turn', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(fixture('session-data/with-repo-watching.json').response);
+    tracker.snapshot(FINISHED);
+    expect(shown()?.status).toBe('watching');
+  });
+
+  it('shows Unknown when the pane matches no rule', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.snapshot(UNMATCHED);
+    expect(shown()).toEqual(as('unknown'));
+  });
+
+  it('redraws only when the title, status or light changes', () => {
+    const { tracker, show } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.snapshot(WORKING);
+    tracker.sessionData(session());
+    tracker.viewed();
+    expect(show).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes a new title for the same session', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.sessionData(session({ title: 'Renamed' }));
+    expect(shown()).toEqual(as('working', false, 'Renamed'));
+  });
+
+  it('starts afresh when the tab moves to another session', () => {
+    const { tracker, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.stopClicked();
+    tracker.snapshot(FINISHED);
+    expect(shown()).toEqual(as('stopped', true));
+    tracker.sessionData(session({ id: 'cse_2', title: 'Other' }));
+    expect(shown()).toEqual(as('done', false, 'Other'));
+  });
+
+  it('dates its records by the clock', () => {
+    const { tracker, clock, shown } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    clock.set(5000);
+    tracker.snapshot(QUESTION);
+    expect(tracker.record?.updatedAt).toBe(5000);
+    expect(shown()?.status).toBe('needs-input');
+  });
+
+  it('gives the tab back and forgets the session when the tab leaves it', () => {
+    const { tracker, presenter, show } = setup();
+    tracker.sessionData(session());
+    tracker.snapshot(WORKING);
+    tracker.leave();
+    expect(presenter.restored).toBe(true);
+    expect(tracker.record).toBeNull();
+    show.mockClear();
+    tracker.snapshot(FINISHED);
+    tracker.viewed();
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when viewed before a session is known', () => {
+    const { tracker, show } = setup();
+    tracker.viewed();
+    expect(show).not.toHaveBeenCalled();
+  });
+});
